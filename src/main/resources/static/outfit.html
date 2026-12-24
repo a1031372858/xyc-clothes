@@ -1,0 +1,36 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>记录穿搭 - 穿搭记录</title>
+    <link rel="stylesheet" href="/css/app.css?v=3">
+</head>
+<body>
+<header class="topbar">
+    <a class="brand" href="/">穿搭记录</a>
+    <nav class="nav">
+        <a href="/">衣服</a>
+        <a href="/wear-log.html">穿衣记录</a>
+        <a class="active" href="/outfit.html">记录穿搭</a>
+    </nav>
+</header>
+<main class="page">
+    <h1>记录穿搭</h1>
+    <p class="hint">一次记录一套，可以添加多件衣服。旧衣服从下拉列表选择，新衣服填写名称即可。衣服编码、价格和购买时间可以不填。</p>
+    <form id="outfit-form">
+        <label class="date-row">穿着时间
+            <input id="worn-at" type="date" required>
+        </label>
+        <div id="pieces" class="panel outfit"></div>
+        <div class="toolbar">
+            <button class="button secondary" id="add-piece" type="button">添加衣服</button>
+            <button class="button" id="save" type="submit">保存</button>
+        </div>
+    </form>
+    <div id="save-result" class="result" hidden></div>
+</main>
+<script src="/js/common.js?v=3"></script>
+<script src="/js/outfit.js?v=3"></script>
+</body>
+</html>

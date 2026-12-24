@@ -1,0 +1,88 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>衣服 - 穿搭记录</title>
+    <link rel="stylesheet" href="/css/app.css?v=2">
+</head>
+<body>
+<header class="topbar">
+    <a class="brand" href="/">穿搭记录</a>
+    <nav class="nav">
+        <a class="active" href="/">衣服</a>
+        <a href="/wear-log.html">穿衣记录</a>
+        <a href="/outfit.html">记录穿搭</a>
+    </nav>
+</header>
+<main class="page">
+    <h1>衣服</h1>
+    <p class="hint">导入时手机号必须是已有用户。分类填中文：外套、内搭、裤子、鞋子。购买时间填 yyyy-MM-dd，也可以带上时分秒。</p>
+    <form id="filters" class="panel filters">
+        <label>分类
+            <select name="category">
+                <option value="">全部</option>
+                <option value="COAT">外套</option>
+                <option value="INNER">内搭</option>
+                <option value="PANTS">裤子</option>
+                <option value="SHOES">鞋子</option>
+            </select>
+        </label>
+        <label>名称
+            <input name="name" type="text" maxlength="128" autocomplete="off">
+        </label>
+        <label>最低价格
+            <input name="minPrice" type="number" min="0" step="0.01">
+        </label>
+        <label>最高价格
+            <input name="maxPrice" type="number" min="0" step="0.01">
+        </label>
+        <label>最少穿衣次数
+            <input name="minWearCount" type="number" min="0" step="1">
+        </label>
+        <label>最多穿衣次数
+            <input name="maxWearCount" type="number" min="0" step="1">
+        </label>
+        <div class="actions">
+            <button class="button" type="submit">查询</button>
+            <button class="button secondary" id="clear-filters" type="button">清空</button>
+        </div>
+    </form>
+    <div class="toolbar">
+        <a class="button" id="export-link" href="/api/item/export">导出当前结果</a>
+        <a class="button secondary" href="/api/item/import-template">下载导入模板</a>
+        <label class="file-button secondary">导入 Excel
+            <input id="import-file" type="file" accept=".xls,.xlsx">
+        </label>
+    </div>
+    <div id="import-result" class="result" hidden></div>
+    <div class="panel table-wrap">
+        <table>
+            <thead>
+            <tr>
+                <th>序号</th>
+                <th>分类</th>
+                <th>名称</th>
+                <th>衣服编码</th>
+                <th class="sortable" aria-sort="none"><button class="sort-button" type="button" data-sort="price">价格<span class="sort-mark"></span></button></th>
+                <th>购买时间</th>
+                <th>备注</th>
+                <th class="sortable" aria-sort="none"><button class="sort-button" type="button" data-sort="wearCount">穿衣次数<span class="sort-mark"></span></button></th>
+                <th>穿着均价</th>
+            </tr>
+            </thead>
+            <tbody id="rows"></tbody>
+        </table>
+        <p id="empty" class="empty" hidden>没有符合条件的衣服</p>
+    </div>
+    <div id="pager" class="pager" hidden>
+        <button class="button secondary" id="prev-page" type="button">上一页</button>
+        <span id="page-label"></span>
+        <button class="button secondary" id="next-page" type="button">下一页</button>
+    </div>
+    <p id="summary" class="status"></p>
+</main>
+<script src="/js/common.js?v=4"></script>
+<script src="/js/items.js?v=4"></script>
+</body>
+</html>

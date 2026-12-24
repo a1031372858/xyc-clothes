@@ -1,0 +1,182 @@
+var options = [];
+var pieces = document.getElementById("pieces");
+var wornAt = document.getElementById("worn-at");
+var saveResult = document.getElementById("save-result");
+var saveButton = document.getElementById("save");
+
+var categories = [
+    { value: "COAT", label: "外套" },
+    { value: "INNER", label: "内搭" },
+    { value: "PANTS", label: "裤子" },
+    { value: "SHOES", label: "鞋子" }
+];
+
+function todayText() {
+    var now = new Date();
+    var month = String(now.getMonth() + 1);
+    var day = String(now.getDate());
+    if (month.length < 2) {
+        month = "0" + month;
+    }
+    if (day.length < 2) {
+        day = "0" + day;
+    }
+    return now.getFullYear() + "-" + month + "-" + day;
+}
+
+function categoryOptions() {
+    var html = "";
+    for (var i = 0; i < categories.length; i++) {
+        html += "<option value=\"" + categories[i].value + "\">" + categories[i].label + "</option>";
+    }
+    return html;
+}
+
+function itemChoices(category) {
+    var html = "<option value=\"\">请选择</option>";
+    var count = 0;
+    for (var i = 0; i < options.length; i++) {
+        var item = options[i];
+        if (item.category !== category) {
+            continue;
+        }
+        count++;
+        var label = item.name || "";
+        if (item.itemCode) {
+            label += "（" + item.itemCode + "）";
+        }
+        html += "<option value=\"" + escapeHtml(item.id) + "\">" + escapeHtml(label) + "</option>";
+    }
+    if (count === 0) {
+        html = "<option value=\"\">这个分类还没有衣服</option>";
+    }
+    return html;
+}
+
+function fillItemSelect(piece) {
+    var category = piece.querySelector(".category").value;
+    var select = piece.querySelector(".item");
+    var current = select.value;
+    select.innerHTML = itemChoices(category);
+    if (current && select.querySelector("option[value=\"" + current + "\"]")) {
+        select.value = current;
+    }
+}
+
+function syncMode(piece) {
+    var isNew = piece.querySelector(".mode").value === "new";
+    piece.className = isNew ? "piece is-new" : "piece";
+    var existingFields = piece.querySelectorAll(".existing-field");
+    var newFields = piece.querySelectorAll(".new-field");
+    for (var i = 0; i < existingFields.length; i++) {
+        existingFields[i].hidden = isNew;
+    }
+    for (var j = 0; j < newFields.length; j++) {
+        newFields[j].hidden = !isNew;
+    }
+}
+
+function refreshPieces() {
+    var rows = pieces.querySelectorAll(".piece");
+    for (var i = 0; i < rows.length; i++) {
+        rows[i].querySelector(".remove-piece").hidden = rows.length === 1;
+    }
+}
+
+function createPiece() {
+    var piece = document.createElement("div");
+    piece.className = "piece";
+    piece.innerHTML = ""
+        + "<label>分类<select class=\"category\">" + categoryOptions() + "</select></label>"
+        + "<label>来源<select class=\"mode\"><option value=\"existing\">已有衣服</option><option value=\"new\">新衣服</option></select></label>"
+        + "<label class=\"existing-field\">衣服<select class=\"item\"></select></label>"
+        + "<label class=\"new-field\" hidden>名称<input class=\"name\" type=\"text\" maxlength=\"128\"></label>"
+        + "<label class=\"new-field\" hidden>衣服编码<input class=\"item-code\" type=\"text\" maxlength=\"16\"></label>"
+        + "<label class=\"new-field\" hidden>价格<input class=\"price\" type=\"number\" min=\"0\" step=\"0.01\"></label>"
+        + "<label class=\"new-field\" hidden>购买时间<input class=\"purchased\" type=\"date\"></label>"
+        + "<button class=\"button secondary remove-piece\" type=\"button\">删除</button>";
+    fillItemSelect(piece);
+    piece.querySelector(".category").addEventListener("change", function () {
+        fillItemSelect(piece);
+    });
+    piece.querySelector(".mode").addEventListener("change", function () {
+        syncMode(piece);
+    });
+    piece.querySelector(".remove-piece").addEventListener("click", function () {
+        if (pieces.querySelectorAll(".piece").length === 1) {
+            return;
+        }
+        piece.remove();
+        refreshPieces();
+    });
+    return piece;
+}
+
+function buildPayload() {
+    var rows = pieces.querySelectorAll(".piece");
+    var items = [];
+    for (var i = 0; i < rows.length; i++) {
+        var piece = rows[i];
+        if (piece.querySelector(".mode").value === "new") {
+            var priceText = piece.querySelector(".price").value.trim();
+            var purchased = piece.querySelector(".purchased").value;
+            items.push({
+                category: piece.querySelector(".category").value,
+                name: piece.querySelector(".name").value.trim(),
+                itemCode: piece.querySelector(".item-code").value.trim(),
+                price: priceText === "" ? null : Number(priceText),
+                purchasedAt: purchased || null
+            });
+        } else {
+            var itemId = piece.querySelector(".item").value;
+            items.push({ itemId: itemId ? Number(itemId) : null });
+        }
+    }
+    return { wornAt: wornAt.value, items: items };
+}
+
+function loadOptions() {
+    return requestJson("/api/item/options").then(function (list) {
+        options = list || [];
+        pieces.appendChild(createPiece());
+        refreshPieces();
+    }).catch(function (error) {
+        showResult(saveResult, error.message, null, true);
+    });
+}
+
+document.getElementById("add-piece").addEventListener("click", function () {
+    pieces.appendChild(createPiece());
+    refreshPieces();
+});
+
+document.getElementById("outfit-form").addEventListener("submit", function (event) {
+    event.preventDefault();
+    if (saveButton.disabled) {
+        return;
+    }
+    saveButton.disabled = true;
+    var lockedUntil = Date.now() + 3000;
+    requestJson("/api/outfit", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(buildPayload())
+    }).then(function (result) {
+        var errors = result && result.errors ? result.errors : [];
+        if (errors.length > 0) {
+            showResult(saveResult, "没有保存", errors);
+            return;
+        }
+        showResult(saveResult, "成功记录 " + (result ? result.successCount : 0) + " 件衣服");
+    }).catch(function (error) {
+        showResult(saveResult, error.message, null, true);
+    }).then(function () {
+        var wait = lockedUntil - Date.now();
+        setTimeout(function () {
+            saveButton.disabled = false;
+        }, wait > 0 ? wait : 0);
+    });
+});
+
+wornAt.value = todayText();
+loadOptions();

@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>穿衣记录 - 穿搭记录</title>
+    <link rel="stylesheet" href="/css/app.css">
+</head>
+<body>
+<header class="topbar">
+    <a class="brand" href="/">穿搭记录</a>
+    <nav class="nav">
+        <a href="/">衣服</a>
+        <a class="active" href="/wear-log.html">穿衣记录</a>
+        <a href="/outfit.html">记录穿搭</a>
+    </nav>
+</header>
+<main class="page">
+    <h1>穿衣记录</h1>
+    <p class="hint">按衣服名称匹配。没有同名衣服时会先新增衣服。购买时间和穿着时间填 yyyy-MM-dd，也可以带上时分秒。穿着时间可以不填，不填记为导入时的当前时间。</p>
+    <div class="toolbar">
+        <a class="button" href="/api/wear-log/export">导出</a>
+        <a class="button secondary" href="/api/wear-log/import-template">下载导入模板</a>
+        <label class="file-button secondary">导入 Excel
+            <input id="import-file" type="file" accept=".xls,.xlsx">
+        </label>
+    </div>
+    <div id="import-result" class="result" hidden></div>
+    <div class="panel table-wrap">
+        <table>
+            <thead>
+            <tr>
+                <th>序号</th>
+                <th>衣物名称</th>
+                <th>衣服编码</th>
+                <th>穿着时间</th>
+            </tr>
+            </thead>
+            <tbody id="rows"></tbody>
+        </table>
+        <p id="empty" class="empty" hidden>还没有穿衣记录</p>
+    </div>
+    <div id="pager" class="pager" hidden>
+        <button class="button secondary" id="prev-page" type="button">上一页</button>
+        <span id="page-label"></span>
+        <button class="button secondary" id="next-page" type="button">下一页</button>
+    </div>
+    <p id="summary" class="status"></p>
+</main>
+<script src="/js/common.js"></script>
+<script src="/js/wear-logs.js"></script>
+</body>
+</html>
