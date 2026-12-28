@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>我的 - 穿搭记录</title>
+    <link rel="stylesheet" href="/css/app.css?v=8">
+</head>
+<body>
+<header class="topbar">
+    <a class="brand" href="/">穿搭记录</a>
+    <nav class="nav">
+        <a href="/">衣服</a>
+        <a href="/wear-log.html">穿衣记录</a>
+        <a href="/outfit.html">记录穿搭</a>
+        <a class="active" href="/mine.html">我的</a>
+    </nav>
+</header>
+<main class="page">
+    <h1>我的</h1>
+    <p class="hint">类型只筛选衣服数量和总价值。最常穿的衣服按全部类型各展示一件。</p>
+    <form id="mine-filter" class="panel filters">
+        <label>衣服类型
+            <select name="category" id="category">
+                <option value="">全部类型</option>
+                <option value="COAT">外套</option>
+                <option value="INNER">内搭</option>
+                <option value="PANTS">裤子</option>
+                <option value="SHOES">鞋子</option>
+            </select>
+        </label>
+    </form>
+    <div class="stats">
+        <div class="panel stat"><span>衣服数量</span><strong id="item-count">-</strong></div>
+        <div class="panel stat"><span>总价值</span><strong id="total-value">-</strong></div>
+    </div>
+    <div class="panel summary" id="summary">正在加载…</div>
+    <p id="mine-error" class="result error" hidden></p>
+</main>
+<script src="/js/common.js?v=8"></script>
+<script src="/js/mine.js?v=8"></script>
+</body>
+</html>

@@ -1,7 +1,6 @@
 var options = [];
 var pieces = document.getElementById("pieces");
 var wornAt = document.getElementById("worn-at");
-var saveResult = document.getElementById("save-result");
 var saveButton = document.getElementById("save");
 
 var categories = [
@@ -135,14 +134,28 @@ function buildPayload() {
     return { wornAt: wornAt.value, items: items };
 }
 
+function popup(message, errors) {
+    var text = message || "";
+    if (errors && errors.length > 0) {
+        text += "\n" + errors.join("\n");
+    }
+    window.alert(text);
+}
+
 function loadOptions() {
     return requestJson("/api/item/options").then(function (list) {
         options = list || [];
         pieces.appendChild(createPiece());
         refreshPieces();
     }).catch(function (error) {
-        showResult(saveResult, error.message, null, true);
+        popup(error.message);
     });
+}
+
+function resetForm() {
+    wornAt.value = todayText();
+    pieces.innerHTML = "";
+    return loadOptions();
 }
 
 document.getElementById("add-piece").addEventListener("click", function () {
@@ -164,12 +177,13 @@ document.getElementById("outfit-form").addEventListener("submit", function (even
     }).then(function (result) {
         var errors = result && result.errors ? result.errors : [];
         if (errors.length > 0) {
-            showResult(saveResult, "没有保存", errors);
+            popup("没有保存", errors);
             return;
         }
-        showResult(saveResult, "成功记录 " + (result ? result.successCount : 0) + " 件衣服");
+        popup("成功记录 " + (result ? result.successCount : 0) + " 件衣服");
+        return resetForm();
     }).catch(function (error) {
-        showResult(saveResult, error.message, null, true);
+        popup(error.message);
     }).then(function () {
         var wait = lockedUntil - Date.now();
         setTimeout(function () {
