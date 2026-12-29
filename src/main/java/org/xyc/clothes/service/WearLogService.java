@@ -5,6 +5,7 @@ import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.multipart.MultipartFile;
+import org.xyc.clothes.common.constant.ItemCategoryConstant;
 import org.xyc.clothes.excel.CategoryDropDownHandler;
 import org.xyc.clothes.excel.ExcelHelper;
 import org.xyc.clothes.excel.ItemCategory;
@@ -18,16 +19,22 @@ import org.xyc.clothes.model.po.UserPO;
 import org.xyc.clothes.model.po.WearLogPO;
 import org.xyc.clothes.model.result.ImportResult;
 import org.xyc.clothes.model.result.PageResult;
+import org.xyc.clothes.model.vo.WearLogDayVO;
+import org.xyc.clothes.model.vo.WearLogListVO;
 
 import javax.servlet.http.HttpServletResponse;
 import java.io.IOException;
 import java.math.BigDecimal;
+import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.time.format.DateTimeFormatter;
+import java.time.format.DateTimeParseException;
 import java.util.ArrayList;
 import java.util.Collections;
+import java.util.Comparator;
 import java.util.HashMap;
 import java.util.HashSet;
+import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
@@ -44,6 +51,8 @@ public class WearLogService {
 
     private static final DateTimeFormatter WORN_DATE = DateTimeFormatter.ofPattern("yyyy-MM-dd");
 
+    private static final int DAY_PAGE_SIZE = 7;
+
     private static final BigDecimal MAX_PRICE = new BigDecimal("99999999.99");
 
     private final WearLogMapper wearLogMapper;
@@ -52,13 +61,87 @@ public class WearLogService {
 
     private final UserMapper userMapper;
 
-    public PageResult<WearLogPO> listWearLogs(Integer page) {
-        return PageResult.of(queryWearLogs(), page);
+    public PageResult<WearLogDayVO> listWearLogs(Integer page, String wornDate) {
+        List<WearLogPO> logs = queryWearLogs(wornDate);
+        List<ItemPO> items = loadItemsIncludingDeleted();
+        Map<Long, BigDecimal> prices = toPriceMap(items);
+        Map<Long, String> categories = toCategoryMap(items);
+        Map<String, List<WearLogPO>> logsByDay = new LinkedHashMap<String, List<WearLogPO>>();
+        for (WearLogPO log : logs) {
+            String date = log.getWornAt() == null ? "" : log.getWornAt().toLocalDate().format(WORN_DATE);
+            List<WearLogPO> dayLogs = logsByDay.get(date);
+            if (dayLogs == null) {
+                dayLogs = new ArrayList<WearLogPO>();
+                logsByDay.put(date, dayLogs);
+            }
+            dayLogs.add(log);
+        }
+        List<WearLogDayVO> days = new ArrayList<WearLogDayVO>();
+        for (Map.Entry<String, List<WearLogPO>> entry : logsByDay.entrySet()) {
+            List<WearLogPO> dayLogs = entry.getValue();
+            sortDayLogs(dayLogs, categories);
+            WearLogDayVO day = new WearLogDayVO();
+            day.setWornDate(entry.getKey());
+            List<WearLogListVO> rows = new ArrayList<WearLogListVO>();
+            for (WearLogPO log : dayLogs) {
+                WearLogListVO row = new WearLogListVO();
+                row.setId(log.getId());
+                row.setItemName(log.getItemName());
+                row.setCategory(categories.get(log.getItemId()));
+                row.setPrice(prices.get(log.getItemId()));
+                row.setWornAt(log.getWornAt());
+                rows.add(row);
+            }
+            day.setItems(rows);
+            days.add(day);
+        }
+        return PageResult.of(days, page, DAY_PAGE_SIZE);
+    }
+
+    private void sortDayLogs(List<WearLogPO> logs, final Map<Long, String> categories) {
+        Collections.sort(logs, new Comparator<WearLogPO>() {
+            @Override
+            public int compare(WearLogPO left, WearLogPO right) {
+                return Integer.compare(categoryOrder(categories.get(left.getItemId())),
+                        categoryOrder(categories.get(right.getItemId())));
+            }
+        });
+    }
+
+    private int categoryOrder(String category) {
+        if (ItemCategoryConstant.COAT.equals(category)) {
+            return 0;
+        }
+        if (ItemCategoryConstant.INNER.equals(category)) {
+            return 1;
+        }
+        if (ItemCategoryConstant.PANTS.equals(category)) {
+            return 2;
+        }
+        if (ItemCategoryConstant.SHOES.equals(category)) {
+            return 3;
+        }
+        return 4;
     }
 
     private List<WearLogPO> queryWearLogs() {
-        return wearLogMapper.selectList(new LambdaQueryWrapper<WearLogPO>()
-                .eq(WearLogPO::getUserId, USER_ID)
+        return queryWearLogs(null);
+    }
+
+    private List<WearLogPO> queryWearLogs(String wornDate) {
+        LambdaQueryWrapper<WearLogPO> wrapper = new LambdaQueryWrapper<WearLogPO>()
+                .eq(WearLogPO::getUserId, USER_ID);
+        if (!ExcelHelper.blank(wornDate)) {
+            LocalDate date;
+            try {
+                date = LocalDate.parse(wornDate.trim());
+            } catch (DateTimeParseException ex) {
+                return Collections.emptyList();
+            }
+            wrapper.ge(WearLogPO::getWornAt, date.atStartOfDay())
+                    .lt(WearLogPO::getWornAt, date.plusDays(1).atStartOfDay());
+        }
+        return wearLogMapper.selectList(wrapper
                 .orderByDesc(WearLogPO::getWornAt)
                 .orderByDesc(WearLogPO::getId));
     }
@@ -129,6 +212,7 @@ public class WearLogService {
             }
         }
         Map<Long, UserPO> users = loadUsersById(userIds);
+        Map<Long, BigDecimal> prices = toPriceMap(loadItemsIncludingDeleted());
         List<WearLogExportExcel> rows = new ArrayList<WearLogExportExcel>();
         for (int i = 0; i < logs.size(); i++) {
             WearLogPO log = logs.get(i);
@@ -137,7 +221,7 @@ public class WearLogService {
             UserPO user = users.get(log.getUserId());
             row.setPhone(user == null ? null : user.getPhone());
             row.setItemName(log.getItemName());
-            row.setItemCode(log.getItemCode());
+            row.setPrice(prices.get(log.getItemId()));
             row.setWornAt(log.getWornAt() == null ? null : log.getWornAt().format(WORN_DATE));
             row.setCreatedAt(log.getCreatedAt());
             rows.add(row);
@@ -252,6 +336,26 @@ public class WearLogService {
             group.add(item);
         }
         return map;
+    }
+
+    private List<ItemPO> loadItemsIncludingDeleted() {
+        return itemMapper.selectIdPriceCategoryIncludingDeleted(USER_ID);
+    }
+
+    private Map<Long, BigDecimal> toPriceMap(List<ItemPO> items) {
+        Map<Long, BigDecimal> prices = new HashMap<Long, BigDecimal>();
+        for (ItemPO item : items) {
+            prices.put(item.getId(), item.getPrice());
+        }
+        return prices;
+    }
+
+    private Map<Long, String> toCategoryMap(List<ItemPO> items) {
+        Map<Long, String> categories = new HashMap<Long, String>();
+        for (ItemPO item : items) {
+            categories.put(item.getId(), item.getCategory());
+        }
+        return categories;
     }
 
     private Map<Long, UserPO> loadUsersById(Set<Long> userIds) {

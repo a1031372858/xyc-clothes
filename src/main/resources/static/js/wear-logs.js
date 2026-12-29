@@ -1,8 +1,7 @@
-var rows = document.getElementById("rows");
+var filters = document.getElementById("filters");
+var daysBox = document.getElementById("days");
 var empty = document.getElementById("empty");
 var summary = document.getElementById("summary");
-var importResult = document.getElementById("import-result");
-var importFile = document.getElementById("import-file");
 var pager = {
     box: document.getElementById("pager"),
     prev: document.getElementById("prev-page"),
@@ -12,40 +11,83 @@ var pager = {
 };
 var page = 1;
 
+function selectedDate() {
+    var input = filters.elements.namedItem("wornDate");
+    return input && input.value ? String(input.value).trim() : "";
+}
+
+function filterQuery() {
+    var params = new URLSearchParams();
+    var wornDate = selectedDate();
+    if (wornDate) {
+        params.append("wornDate", wornDate);
+    }
+    var text = params.toString();
+    return text ? "?" + text : "";
+}
+
 function renderLogs(result) {
-    var view = applyPager(pager, result, "条");
+    var view = applyPager(pager, result, "天");
     page = view.page;
-    var logs = view.records;
-    if (logs.length === 0) {
-        rows.innerHTML = "";
+    var days = view.records;
+    if (days.length === 0) {
+        daysBox.innerHTML = "";
         empty.hidden = false;
-        empty.textContent = result && Number(result.total) > 0 ? "这一页没有数据" : "还没有穿衣记录";
+        if (result && Number(result.total) > 0) {
+            empty.textContent = "这一页没有数据";
+        } else if (selectedDate()) {
+            empty.textContent = "这一天没有穿衣记录";
+        } else {
+            empty.textContent = "还没有穿衣记录";
+        }
         return;
     }
     empty.hidden = true;
     var html = "";
-    for (var i = 0; i < logs.length; i++) {
-        var log = logs[i];
-        html += "<tr>"
-            + "<td>" + ((view.page - 1) * view.pageSize + i + 1) + "</td>"
-            + "<td>" + escapeHtml(log.itemName) + "</td>"
-            + "<td>" + escapeHtml(log.itemCode) + "</td>"
-            + "<td>" + escapeHtml(formatDate(log.wornAt)) + "</td>"
-            + "</tr>";
+    for (var i = 0; i < days.length; i++) {
+        var day = days[i];
+        var items = day.items || [];
+        html += "<section class=\"panel wear-day\">"
+            + "<div class=\"wear-day-head\"><strong>" + escapeHtml(day.wornDate) + "</strong><span>"
+            + items.length + " 件</span></div>"
+            + "<div class=\"wear-cards\">";
+        for (var j = 0; j < items.length; j++) {
+            var item = items[j];
+            html += "<article class=\"wear-card\"><strong>" + escapeHtml(item.itemName) + "</strong>"
+                + "<div class=\"wear-card-meta\">"
+                + "<span class=\"wear-card-type\"><em>类型</em>" + escapeHtml(categoryLabel(item.category)) + "</span>"
+                + "<span class=\"wear-card-price\"><em>价格</em>" + escapeHtml(formatPrice(item.price)) + "</span>"
+                + "</div></article>";
+        }
+        html += "</div></section>";
     }
-    rows.innerHTML = html;
+    daysBox.innerHTML = html;
 }
 
 function loadLogs() {
     summary.textContent = "正在加载…";
-    return requestJson("/api/wear-log/list?page=" + page).then(renderLogs).catch(function (error) {
-        rows.innerHTML = "";
+    var filtersQs = filterQuery();
+    var listQs = filtersQs ? filtersQs + "&page=" + page : "?page=" + page;
+    return requestJson("/api/wear-log/list" + listQs).then(renderLogs).catch(function (error) {
+        daysBox.innerHTML = "";
         empty.hidden = false;
         empty.textContent = error.message;
         summary.textContent = "";
         pager.box.hidden = true;
     });
 }
+
+filters.addEventListener("submit", function (event) {
+    event.preventDefault();
+    page = 1;
+    loadLogs();
+});
+
+document.getElementById("clear-filters").addEventListener("click", function () {
+    filters.reset();
+    page = 1;
+    loadLogs();
+});
 
 pager.prev.addEventListener("click", function () {
     if (page > 1) {
@@ -57,26 +99,6 @@ pager.prev.addEventListener("click", function () {
 pager.next.addEventListener("click", function () {
     page += 1;
     loadLogs();
-});
-
-importFile.addEventListener("change", function () {
-    var file = importFile.files[0];
-    importFile.value = "";
-    if (!file) {
-        return;
-    }
-    importExcel("/api/wear-log/import", file).then(function (result) {
-        var errors = result && result.errors ? result.errors : [];
-        if (errors.length > 0) {
-            showResult(importResult, "没有导入数据", errors);
-            return;
-        }
-        showResult(importResult, "成功导入 " + (result ? result.successCount : 0) + " 条");
-        page = 1;
-        return loadLogs();
-    }).catch(function (error) {
-        showResult(importResult, error.message, null, true);
-    });
 });
 
 loadLogs();

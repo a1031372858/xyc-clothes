@@ -31,7 +31,7 @@ public class ItemController {
     private final ItemService itemService;
 
     /**
-     * 分页查询用户 1 的衣服列表，每页 20 条，不含已软删除的数据。可按种类、名称、价格范围、穿衣次数范围筛选，结果带穿衣次数和衣服编码。category 传 COAT、INNER、PANTS、SHOES。sort 传 price 或 wearCount，order 传 asc 或 desc，相同值再按 id 升序。不传 sort 时按 id 升序。page 从 1 开始
+     * 分页查询用户 1 的衣服列表，每页 20 条，不含已软删除的数据。可按种类、名称、价格范围、穿衣次数范围筛选，结果带穿衣次数。category 传 COAT、INNER、PANTS、SHOES。sort 传 price 或 wearCount，order 传 asc 或 desc，相同值再按 id 升序。不传 sort 时按 id 升序。page 从 1 开始
      */
     @GetMapping("/list")
     public PageResult<ItemListVO> listItems(@RequestParam(value = "category", required = false) String category,
@@ -63,7 +63,7 @@ public class ItemController {
     }
 
     /**
-     * 按与列表相同的条件和排序导出全部衣服查询结果，第一列为从 1 开始的序号，包含衣服编码和穿衣次数。category 传 COAT、INNER、PANTS、SHOES，导出列里的分类为中文。sort 传 price 或 wearCount，order 传 asc 或 desc
+     * 按与列表相同的条件和排序导出全部衣服查询结果，第一列为从 1 开始的序号，包含穿衣次数。category 传 COAT、INNER、PANTS、SHOES，导出列里的分类为中文。sort 传 price 或 wearCount，order 传 asc 或 desc
      */
     @GetMapping("/export")
     public void exportItems(@RequestParam(value = "category", required = false) String category,

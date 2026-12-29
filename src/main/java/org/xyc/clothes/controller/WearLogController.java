@@ -8,9 +8,9 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 import org.springframework.web.multipart.MultipartFile;
-import org.xyc.clothes.model.po.WearLogPO;
 import org.xyc.clothes.model.result.ImportResult;
 import org.xyc.clothes.model.result.PageResult;
+import org.xyc.clothes.model.vo.WearLogDayVO;
 import org.xyc.clothes.service.WearLogService;
 
 import javax.servlet.http.HttpServletResponse;
@@ -28,11 +28,12 @@ public class WearLogController {
     private final WearLogService wearLogService;
 
     /**
-     * 分页查询用户 1 的穿衣记录，每页 20 条。page 从 1 开始
+     * 按天分页查询用户 1 的穿衣记录，每页 7 天。每天带当天衣服及当前价格。wornDate 传 yyyy-MM-dd 时只返回这一天，格式不对时返回空列表。page 从 1 开始
      */
     @GetMapping("/list")
-    public PageResult<WearLogPO> listWearLogs(@RequestParam(value = "page", required = false) Integer page) {
-        return wearLogService.listWearLogs(page);
+    public PageResult<WearLogDayVO> listWearLogs(@RequestParam(value = "page", required = false) Integer page,
+                                                 @RequestParam(value = "wornDate", required = false) String wornDate) {
+        return wearLogService.listWearLogs(page, wornDate);
     }
 
     /**
@@ -44,7 +45,7 @@ public class WearLogController {
     }
 
     /**
-     * 导出用户 1 的全部穿衣记录，顺序与列表一致。第一列为从 1 开始的序号，不包含衣服 ID，穿着时间只写年月日
+     * 导出用户 1 的全部穿衣记录，顺序与列表一致。第一列为从 1 开始的序号，不包含衣服 ID，价格为衣服当前价格，穿着时间只写年月日
      */
     @GetMapping("/export")
     public void exportWearLogs(HttpServletResponse response) throws IOException {

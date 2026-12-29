@@ -82,7 +82,7 @@ function refreshPieces() {
     }
 }
 
-function createPiece() {
+function createPiece(category) {
     var piece = document.createElement("div");
     piece.className = "piece";
     piece.innerHTML = ""
@@ -94,6 +94,9 @@ function createPiece() {
         + "<label class=\"new-field\" hidden>价格<input class=\"price\" type=\"number\" min=\"0\" step=\"0.01\"></label>"
         + "<label class=\"new-field\" hidden>购买时间<input class=\"purchased\" type=\"date\"></label>"
         + "<button class=\"button secondary remove-piece\" type=\"button\">删除</button>";
+    if (category) {
+        piece.querySelector(".category").value = category;
+    }
     fillItemSelect(piece);
     piece.querySelector(".category").addEventListener("change", function () {
         fillItemSelect(piece);
@@ -145,7 +148,9 @@ function popup(message, errors) {
 function loadOptions() {
     return requestJson("/api/item/options").then(function (list) {
         options = list || [];
-        pieces.appendChild(createPiece());
+        for (var i = 0; i < categories.length; i++) {
+            pieces.appendChild(createPiece(categories[i].value));
+        }
         refreshPieces();
     }).catch(function (error) {
         popup(error.message);

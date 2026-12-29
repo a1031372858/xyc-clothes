@@ -302,7 +302,6 @@ public class ItemService {
             row.setSeq(i + 1);
             row.setCategory(ItemCategory.toLabel(item.getCategory()));
             row.setName(item.getName());
-            row.setItemCode(item.getItemCode());
             row.setPrice(item.getPrice());
             row.setPurchasedAt(item.getPurchasedAt());
             row.setWearCount(item.getWearCount());

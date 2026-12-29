@@ -5,6 +5,7 @@ import com.alibaba.excel.annotation.write.style.ColumnWidth;
 import lombok.Data;
 import org.xyc.clothes.excel.LocalDateTimeConverter;
 
+import java.math.BigDecimal;
 import java.time.LocalDateTime;
 
 /**
@@ -26,8 +27,8 @@ public class WearLogExportExcel {
     @ExcelProperty("衣物名称")
     private String itemName;
 
-    @ExcelProperty("衣服编码")
-    private String itemCode;
+    @ExcelProperty("价格")
+    private BigDecimal price;
 
     @ExcelProperty("穿着时间")
     private String wornAt;

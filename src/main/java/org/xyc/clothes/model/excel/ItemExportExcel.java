@@ -27,15 +27,12 @@ public class ItemExportExcel {
     @ExcelProperty("名称")
     private String name;
 
-    @ExcelProperty("衣服编码")
-    private String itemCode;
-
     @ExcelProperty("价格")
     private BigDecimal price;
 
-    @ExcelProperty(value = "购买时间", converter = LocalDateTimeConverter.class)
-    private LocalDateTime purchasedAt;
-
     @ExcelProperty("穿衣次数")
     private Long wearCount;
+
+    @ExcelProperty(value = "购买时间", converter = LocalDateTimeConverter.class)
+    private LocalDateTime purchasedAt;
 }

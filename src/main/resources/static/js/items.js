@@ -75,12 +75,10 @@ function renderItems(result) {
             + "<td>" + ((view.page - 1) * view.pageSize + i + 1) + "</td>"
             + "<td>" + escapeHtml(categoryLabel(item.category)) + "</td>"
             + "<td>" + escapeHtml(item.name) + "</td>"
-            + "<td>" + escapeHtml(item.itemCode) + "</td>"
             + "<td>" + escapeHtml(formatPrice(item.price)) + "</td>"
-            + "<td>" + escapeHtml(formatDateTime(item.purchasedAt)) + "</td>"
-            + "<td class=\"note\">" + escapeHtml(item.note) + "</td>"
             + "<td>" + escapeHtml(item.wearCount) + "</td>"
             + "<td>" + escapeHtml(formatCostPerWear(item.price, item.wearCount)) + "</td>"
+            + "<td>" + escapeHtml(formatDate(item.purchasedAt)) + "</td>"
             + "</tr>";
     }
     rows.innerHTML = html;
@@ -120,10 +118,10 @@ for (var s = 0; s < sortButtons.length; s++) {
     sortButtons[s].addEventListener("click", function () {
         var field = this.getAttribute("data-sort");
         if (sortField === field) {
-            sortOrder = sortOrder === "asc" ? "desc" : "asc";
+            sortOrder = sortOrder === "desc" ? "asc" : "desc";
         } else {
             sortField = field;
-            sortOrder = "asc";
+            sortOrder = "desc";
         }
         page = 1;
         loadItems();

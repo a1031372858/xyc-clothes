@@ -10,6 +10,15 @@
     --danger-bg: #f8ece8;
     --ok-bg: #e7f2ec;
     --shadow: 0 10px 30px rgba(36, 28, 22, 0.06);
+    --title-font: "ZCOOL KuaiLe", "YouYuan", "幼圆", "PingFang SC", "Microsoft YaHei", sans-serif;
+}
+
+@font-face {
+    font-family: "ZCOOL KuaiLe";
+    src: url("/fonts/zcool-kuaile-titles.ttf") format("truetype");
+    font-weight: 400;
+    font-style: normal;
+    font-display: swap;
 }
 
 * {
@@ -44,9 +53,10 @@ a {
 }
 
 .brand {
-    font-family: Palatino, "Palatino Linotype", "Songti SC", serif;
-    font-size: 22px;
-    letter-spacing: 0.04em;
+    font-family: var(--title-font);
+    font-size: 26px;
+    font-weight: 400;
+    letter-spacing: 0.08em;
     text-decoration: none;
 }
 
@@ -60,6 +70,8 @@ a {
     border-radius: 999px;
     text-decoration: none;
     color: var(--muted);
+    font-family: var(--title-font);
+    font-weight: 400;
 }
 
 .nav a.active {
@@ -74,8 +86,10 @@ a {
 
 .page h1 {
     margin: 0 0 6px;
-    font-size: 28px;
-    font-weight: 650;
+    font-family: var(--title-font);
+    font-size: 32px;
+    font-weight: 400;
+    letter-spacing: 0.04em;
 }
 
 .hint {
@@ -121,6 +135,32 @@ select {
     background: #fff;
     color: var(--ink);
     font: inherit;
+}
+
+.range-field {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    color: var(--muted);
+    font-size: 13px;
+    grid-column: span 2;
+}
+
+.range-inputs {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
+.range-inputs input {
+    flex: 1 1 0;
+    min-width: 0;
+    width: 100%;
+}
+
+.range-sep {
+    color: var(--muted);
+    line-height: 1;
 }
 
 .actions {
@@ -199,6 +239,7 @@ select {
 
 .table-wrap {
     overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
 }
 
 table {
@@ -221,6 +262,9 @@ th {
     font-size: 13px;
     font-weight: 600;
     background: #faf7f1;
+    text-align: left;
+    vertical-align: middle;
+    height: 44px;
 }
 
 th.sortable {
@@ -230,6 +274,7 @@ th.sortable {
 .sort-button {
     display: flex;
     align-items: center;
+    justify-content: flex-start;
     gap: 6px;
     width: 100%;
     min-height: 44px;
@@ -287,6 +332,82 @@ tbody tr:hover {
     padding: 28px 16px;
     color: var(--muted);
     text-align: center;
+}
+
+.wear-days {
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+}
+
+.wear-day {
+    padding: 16px;
+}
+
+.wear-day-head {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 12px;
+    margin-bottom: 12px;
+}
+
+.wear-day-head strong {
+    font-size: 16px;
+    font-weight: 650;
+}
+
+.wear-day-head span {
+    color: var(--muted);
+    font-size: 13px;
+}
+
+.wear-cards {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(180px, 1fr));
+    gap: 10px;
+}
+
+.wear-card {
+    display: flex;
+    flex-direction: column;
+    min-height: 100%;
+    padding: 12px 14px;
+    border: 1px solid var(--line);
+    border-radius: 12px;
+    background: #faf7f1;
+}
+
+.wear-card strong {
+    display: block;
+    flex: 1 1 auto;
+    font-size: 14px;
+    font-weight: 600;
+    line-height: 1.45;
+    word-break: break-word;
+}
+
+.wear-card-meta {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    margin-top: auto;
+    padding-top: 8px;
+}
+
+.wear-card-type,
+.wear-card-price {
+    display: flex;
+    align-items: baseline;
+    gap: 6px;
+    color: var(--ink);
+    font-size: 13px;
+}
+
+.wear-card-type em,
+.wear-card-price em {
+    color: var(--muted);
+    font-style: normal;
 }
 
 .date-row {
@@ -356,6 +477,7 @@ tbody tr:hover {
         grid-template-columns: repeat(2, minmax(0, 1fr));
     }
 
+    .range-field,
     .actions {
         grid-column: 1 / -1;
     }
@@ -392,7 +514,9 @@ tbody tr:hover {
     }
 
     .filters {
-        grid-template-columns: 1fr;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 10px;
+        padding: 12px;
     }
 
     .filters input,
@@ -401,6 +525,24 @@ tbody tr:hover {
     .piece input,
     .piece select {
         width: 100%;
+    }
+
+    .range-field {
+        grid-column: 1 / -1;
+    }
+
+    .piece,
+    .piece.is-new {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 10px;
+    }
+
+    .piece .remove-piece {
+        width: auto;
+        min-width: 72px;
+        padding: 0 16px;
+        justify-self: start;
+        align-self: end;
     }
 
     input,
@@ -417,17 +559,31 @@ tbody tr:hover {
     }
 
     table {
-        min-width: 0;
+        width: max-content;
+        min-width: 100%;
     }
 
     th,
     td {
         padding: 10px 8px;
-        white-space: normal;
+        white-space: nowrap;
+    }
+
+    .sort-button {
+        padding: 10px 8px;
+        white-space: nowrap;
     }
 
     .stats {
         grid-template-columns: 1fr;
+    }
+
+    .wear-day {
+        padding: 12px;
+    }
+
+    .wear-cards {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
     }
 
     .summary {
