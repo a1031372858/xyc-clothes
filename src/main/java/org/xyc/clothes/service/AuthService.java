@@ -42,7 +42,7 @@ public class AuthService {
 
     private static final int MAX_PASSWORD_LENGTH = 64;
 
-    private static final int MAX_NICKNAME_LENGTH = 64;
+    private static final int MAX_NICKNAME_LENGTH = 6;
 
     private static final String GENDER_MALE = "MALE";
 
@@ -233,7 +233,7 @@ public class AuthService {
             throw new AuthException("昵称不能为空");
         }
         if (value.length() > MAX_NICKNAME_LENGTH) {
-            throw new AuthException("昵称不能超过64个字符");
+            throw new AuthException("昵称不能超过6个字");
         }
         return value;
     }

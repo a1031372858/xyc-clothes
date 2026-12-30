@@ -16,6 +16,8 @@ import java.util.Collections;
  */
 public class LoginUser implements UserDetails {
 
+    private static final long serialVersionUID = 1L;
+
     private final Long id;
 
     private final String phone;

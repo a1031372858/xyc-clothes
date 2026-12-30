@@ -54,7 +54,7 @@ public class AuthController {
     }
 
     /**
-     * 保存当前登录用户的昵称、性别和生日。昵称必填，性别和生日可空
+     * 保存当前登录用户的昵称、性别和生日。昵称必填且不能超过6个字，性别和生日可空
      */
     @PutMapping("/profile")
     public AuthUserVO updateProfile(@RequestBody ProfileRequest request, HttpServletRequest httpRequest) {

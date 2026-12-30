@@ -73,8 +73,8 @@ public class ItemService {
 
     private List<ItemListVO> queryItems(String category, String name, BigDecimal minPrice, BigDecimal maxPrice,
                                         Integer minWearCount, Integer maxWearCount, String sort, String order) {
-        String sortField = null;
-        boolean ascending = true;
+        String sortField = "wearCount";
+        boolean ascending = false;
         if (!ExcelHelper.blank(sort)) {
             sortField = sort.trim();
             String sortOrder = order == null ? "" : order.trim();
@@ -151,7 +151,7 @@ public class ItemService {
     private int compareSortValue(ItemListVO left, ItemListVO right, String sortField, boolean ascending) {
         if ("price".equals(sortField)) {
             int nullOrder = compareNull(left.getPrice(), right.getPrice());
-            if (nullOrder != 0) {
+            if (nullOrder != 0 || left.getPrice() == null) {
                 return nullOrder;
             }
             int compared = left.getPrice().compareTo(right.getPrice());

@@ -4,7 +4,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>衣橱 - 穿搭手记</title>
-    <link rel="stylesheet" href="/css/app.css?v=40">
+    <link rel="stylesheet" href="/css/app.css?v=44">
 </head>
 <body>
 <header class="topbar">
@@ -33,20 +33,25 @@
         <label>名称
             <input name="name" type="text" maxlength="128" autocomplete="off">
         </label>
-        <div class="range-field">
-            <span>价格区间</span>
-            <div class="range-inputs">
-                <input name="minPrice" type="number" min="0" step="0.01" placeholder="最低" aria-label="最低价格">
-                <span class="range-sep">—</span>
-                <input name="maxPrice" type="number" min="0" step="0.01" placeholder="最高" aria-label="最高价格">
-            </div>
-        </div>
-        <div class="range-field">
-            <span>穿衣次数</span>
-            <div class="range-inputs">
-                <input name="minWearCount" type="number" min="0" step="1" placeholder="最少" aria-label="最少穿衣次数">
-                <span class="range-sep">—</span>
-                <input name="maxWearCount" type="number" min="0" step="1" placeholder="最多" aria-label="最多穿衣次数">
+        <div class="more-filter">
+            <button class="button secondary" id="more-filter-button" type="button" aria-expanded="false" aria-controls="more-filter-panel">筛选</button>
+            <div class="more-filter-panel" id="more-filter-panel" hidden>
+                <div class="range-field">
+                    <span>价格区间</span>
+                    <div class="range-inputs">
+                        <input name="minPrice" type="number" min="0" step="0.01" placeholder="最低" aria-label="最低价格">
+                        <span class="range-sep">—</span>
+                        <input name="maxPrice" type="number" min="0" step="0.01" placeholder="最高" aria-label="最高价格">
+                    </div>
+                </div>
+                <div class="range-field">
+                    <span>穿衣次数</span>
+                    <div class="range-inputs">
+                        <input name="minWearCount" type="number" min="0" step="1" placeholder="最少" aria-label="最少穿衣次数">
+                        <span class="range-sep">—</span>
+                        <input name="maxWearCount" type="number" min="0" step="1" placeholder="最多" aria-label="最多穿衣次数">
+                    </div>
+                </div>
             </div>
         </div>
         <div class="actions">
@@ -87,6 +92,6 @@
     <p id="summary" class="status"></p>
 </main>
 <script src="/js/common.js?v=13"></script>
-<script src="/js/items.js?v=18"></script>
+<script src="/js/items.js?v=20"></script>
 </body>
 </html>

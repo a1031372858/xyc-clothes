@@ -21,6 +21,10 @@ function saveProfile() {
         showResult(profileResult, "昵称不能为空", null, true);
         return;
     }
+    if (nickname.length > 6) {
+        showResult(profileResult, "昵称不能超过6个字", null, true);
+        return;
+    }
     var birthday = String(profileForm.elements.namedItem("birthday").value || "").trim();
     return requestJson("/api/auth/profile", {
         method: "PUT",

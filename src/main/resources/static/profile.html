@@ -4,7 +4,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>个人信息 - 穿搭手记</title>
-    <link rel="stylesheet" href="/css/app.css?v=40">
+    <link rel="stylesheet" href="/css/app.css?v=44">
 </head>
 <body>
 <header class="topbar">
@@ -19,7 +19,7 @@
 </header>
 <main class="page profile-page">
     <h1>个人信息</h1>
-    <p class="hint">可以修改昵称、性别和生日。手机号用于登录，这里不能改。</p>
+    <p class="hint">可以修改昵称、性别和生日。昵称不能超过6个字。手机号用于登录，这里不能改。</p>
     <form id="profile-form" class="panel profile-card">
         <h2>基本信息</h2>
         <div class="profile-grid">
@@ -27,7 +27,7 @@
                 <input name="phone" type="tel" readonly>
             </label>
             <label>昵称
-                <input name="nickname" type="text" maxlength="64" autocomplete="nickname" required>
+                <input name="nickname" type="text" maxlength="6" autocomplete="nickname" required>
             </label>
             <label>性别
                 <select name="gender">
@@ -47,6 +47,6 @@
 </main>
 <script src="/js/common.js?v=13"></script>
 <script src="/js/calendar.js?v=4"></script>
-<script src="/js/profile.js?v=2"></script>
+<script src="/js/profile.js?v=3"></script>
 </body>
 </html>

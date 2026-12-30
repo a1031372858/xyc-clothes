@@ -13,8 +13,10 @@ var pager = {
     summary: summary
 };
 var page = 1;
-var sortField = "";
-var sortOrder = "";
+var sortField = "wearCount";
+var sortOrder = "desc";
+var moreFilterButton = document.getElementById("more-filter-button");
+var moreFilterPanel = document.getElementById("more-filter-panel");
 
 function filterQuery() {
     var data = new FormData(filters);
@@ -31,6 +33,40 @@ function filterQuery() {
     }
     var text = params.toString();
     return text ? "?" + text : "";
+}
+
+function rangeFilled() {
+    var names = ["minPrice", "maxPrice", "minWearCount", "maxWearCount"];
+    for (var i = 0; i < names.length; i++) {
+        var field = filters.elements.namedItem(names[i]);
+        if (field && String(field.value).trim()) {
+            return true;
+        }
+    }
+    return false;
+}
+
+function refreshMoreFilterButton() {
+    if (!moreFilterButton) {
+        return;
+    }
+    moreFilterButton.className = rangeFilled() ? "button secondary is-active" : "button secondary";
+}
+
+function closeMoreFilter() {
+    if (!moreFilterButton || !moreFilterPanel) {
+        return;
+    }
+    moreFilterPanel.hidden = true;
+    moreFilterButton.setAttribute("aria-expanded", "false");
+}
+
+function openMoreFilter() {
+    if (!moreFilterButton || !moreFilterPanel) {
+        return;
+    }
+    moreFilterPanel.hidden = false;
+    moreFilterButton.setAttribute("aria-expanded", "true");
 }
 
 function refreshSortHeaders() {
@@ -86,6 +122,7 @@ function renderItems(result) {
 
 function loadItems() {
     refreshSortHeaders();
+    refreshMoreFilterButton();
     var filtersQs = filterQuery();
     exportLink.href = "/api/item/export" + filtersQs;
     var listQs = filtersQs ? filtersQs + "&page=" + page : "?page=" + page;
@@ -101,17 +138,39 @@ function loadItems() {
 
 filters.addEventListener("submit", function (event) {
     event.preventDefault();
+    closeMoreFilter();
+    refreshMoreFilterButton();
     page = 1;
     loadItems();
 });
 
 document.getElementById("clear-filters").addEventListener("click", function () {
     filters.reset();
-    sortField = "";
-    sortOrder = "";
+    sortField = "wearCount";
+    sortOrder = "desc";
+    closeMoreFilter();
+    refreshMoreFilterButton();
     page = 1;
     loadItems();
 });
+
+if (moreFilterButton && moreFilterPanel) {
+    moreFilterButton.addEventListener("click", function (event) {
+        event.preventDefault();
+        event.stopPropagation();
+        if (moreFilterPanel.hidden) {
+            openMoreFilter();
+        } else {
+            closeMoreFilter();
+        }
+    });
+    moreFilterPanel.addEventListener("input", refreshMoreFilterButton);
+    document.addEventListener("click", function (event) {
+        if (!moreFilterButton.contains(event.target) && !moreFilterPanel.contains(event.target)) {
+            closeMoreFilter();
+        }
+    }, true);
+}
 
 var sortButtons = document.querySelectorAll(".sort-button");
 for (var s = 0; s < sortButtons.length; s++) {
