@@ -5,6 +5,7 @@ import com.baomidou.mybatisplus.annotation.TableId;
 import com.baomidou.mybatisplus.annotation.TableName;
 import lombok.Data;
 
+import java.time.LocalDate;
 import java.time.LocalDateTime;
 
 /**
@@ -39,9 +40,19 @@ public class UserPO {
     private String email;
 
     /**
-     * 展示名
+     * 展示名，页面上作为昵称
      */
     private String displayName;
+
+    /**
+     * 性别；可选 MALE/FEMALE/OTHER
+     */
+    private String gender;
+
+    /**
+     * 生日
+     */
+    private LocalDate birthday;
 
     /**
      * 创建时间

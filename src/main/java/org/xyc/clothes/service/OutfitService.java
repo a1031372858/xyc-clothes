@@ -4,6 +4,7 @@ import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+import org.xyc.clothes.common.auth.CurrentUser;
 import org.xyc.clothes.common.constant.ItemCategoryConstant;
 import org.xyc.clothes.excel.ExcelHelper;
 import org.xyc.clothes.mapper.ItemMapper;
@@ -13,14 +14,18 @@ import org.xyc.clothes.model.po.WearLogPO;
 import org.xyc.clothes.model.request.OutfitPieceRequest;
 import org.xyc.clothes.model.request.OutfitRequest;
 import org.xyc.clothes.model.result.ImportResult;
+import org.xyc.clothes.model.vo.OutfitYesterdayPieceVO;
+import org.xyc.clothes.model.vo.OutfitYesterdayVO;
 
 import java.math.BigDecimal;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
+import java.time.ZoneId;
 import java.time.format.DateTimeFormatter;
 import java.time.format.DateTimeParseException;
 import java.util.ArrayList;
 import java.util.Collections;
+import java.util.Comparator;
 import java.util.HashMap;
 import java.util.HashSet;
 import java.util.List;
@@ -35,8 +40,6 @@ import java.util.Set;
 @RequiredArgsConstructor
 public class OutfitService {
 
-    private static final Long USER_ID = 1L;
-
     private static final BigDecimal MAX_PRICE = new BigDecimal("99999999.99");
 
     private static final DateTimeFormatter DATE = DateTimeFormatter.ofPattern("yyyy-MM-dd");
@@ -45,9 +48,49 @@ public class OutfitService {
 
     private static final DateTimeFormatter DATE_TIME_MINUTE = DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm");
 
+    private static final ZoneId ZONE = ZoneId.of("Asia/Shanghai");
+
     private final ItemMapper itemMapper;
 
     private final WearLogMapper wearLogMapper;
+
+    public OutfitYesterdayVO yesterday() {
+        LocalDate yesterday = LocalDate.now(ZONE).minusDays(1);
+        List<WearLogPO> logs = wearLogMapper.selectList(new LambdaQueryWrapper<WearLogPO>()
+                .eq(WearLogPO::getUserId, CurrentUser.id())
+                .ge(WearLogPO::getWornAt, yesterday.atStartOfDay())
+                .lt(WearLogPO::getWornAt, yesterday.plusDays(1).atStartOfDay())
+                .orderByAsc(WearLogPO::getId));
+        Map<Long, ItemPO> activeItems = new HashMap<Long, ItemPO>();
+        List<ItemPO> owned = itemMapper.selectList(new LambdaQueryWrapper<ItemPO>().eq(ItemPO::getUserId, CurrentUser.id()));
+        for (ItemPO item : owned) {
+            activeItems.put(item.getId(), item);
+        }
+        Map<Long, String> categories = new HashMap<Long, String>();
+        List<ItemPO> allItems = itemMapper.selectIdPriceCategoryIncludingDeleted(CurrentUser.id());
+        for (ItemPO item : allItems) {
+            categories.put(item.getId(), item.getCategory());
+        }
+        List<OutfitYesterdayPieceVO> items = new ArrayList<OutfitYesterdayPieceVO>();
+        for (WearLogPO log : logs) {
+            OutfitYesterdayPieceVO piece = new OutfitYesterdayPieceVO();
+            piece.setItemId(log.getItemId());
+            piece.setItemName(log.getItemName());
+            piece.setCategory(categories.get(log.getItemId()));
+            piece.setDeleted(log.getItemId() == null || !activeItems.containsKey(log.getItemId()));
+            items.add(piece);
+        }
+        Collections.sort(items, new Comparator<OutfitYesterdayPieceVO>() {
+            @Override
+            public int compare(OutfitYesterdayPieceVO left, OutfitYesterdayPieceVO right) {
+                return Integer.compare(categoryOrder(left.getCategory()), categoryOrder(right.getCategory()));
+            }
+        });
+        OutfitYesterdayVO result = new OutfitYesterdayVO();
+        result.setWornDate(yesterday.format(DATE));
+        result.setItems(items);
+        return result;
+    }
 
     @Transactional(rollbackFor = Exception.class)
     public ImportResult save(OutfitRequest request) {
@@ -62,7 +105,7 @@ public class OutfitService {
         if (items.isEmpty()) {
             result.getErrors().add("请至少选择一件衣服");
         }
-        List<ItemPO> owned = itemMapper.selectList(new LambdaQueryWrapper<ItemPO>().eq(ItemPO::getUserId, USER_ID));
+        List<ItemPO> owned = itemMapper.selectList(new LambdaQueryWrapper<ItemPO>().eq(ItemPO::getUserId, CurrentUser.id()));
         Map<Long, ItemPO> byId = new HashMap<Long, ItemPO>();
         Map<String, List<ItemPO>> byName = new HashMap<String, List<ItemPO>>();
         for (ItemPO item : owned) {
@@ -81,7 +124,7 @@ public class OutfitService {
         for (OutfitPieceRequest piece : items) {
             ItemPO item = resolveItem(piece, byId, byName, createdByName);
             WearLogPO log = new WearLogPO();
-            log.setUserId(USER_ID);
+            log.setUserId(CurrentUser.id());
             log.setItemId(item.getId());
             log.setItemName(item.getName());
             log.setItemCode(item.getItemCode());
@@ -159,7 +202,7 @@ public class OutfitService {
             return created;
         }
         ItemPO item = new ItemPO();
-        item.setUserId(USER_ID);
+        item.setUserId(CurrentUser.id());
         item.setCategory(piece.getCategory());
         item.setName(piece.getName());
         item.setItemCode(piece.getItemCode());
@@ -244,5 +287,21 @@ public class OutfitService {
             }
         }
         return false;
+    }
+
+    private int categoryOrder(String category) {
+        if (ItemCategoryConstant.COAT.equals(category)) {
+            return 0;
+        }
+        if (ItemCategoryConstant.INNER.equals(category)) {
+            return 1;
+        }
+        if (ItemCategoryConstant.PANTS.equals(category)) {
+            return 2;
+        }
+        if (ItemCategoryConstant.SHOES.equals(category)) {
+            return 3;
+        }
+        return 4;
     }
 }

@@ -3,6 +3,7 @@ package org.xyc.clothes.service;
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
+import org.xyc.clothes.common.auth.CurrentUser;
 import org.xyc.clothes.common.constant.ItemCategoryConstant;
 import org.xyc.clothes.mapper.ItemMapper;
 import org.xyc.clothes.mapper.WearLogMapper;
@@ -30,8 +31,6 @@ import java.util.Set;
 @RequiredArgsConstructor
 public class MineService {
 
-    private static final Long USER_ID = 1L;
-
     private static final String[] CATEGORIES = {
             ItemCategoryConstant.COAT,
             ItemCategoryConstant.INNER,
@@ -54,9 +53,9 @@ public class MineService {
         }
 
         List<ItemPO> items = itemMapper.selectList(new LambdaQueryWrapper<ItemPO>()
-                .eq(ItemPO::getUserId, USER_ID));
+                .eq(ItemPO::getUserId, CurrentUser.id()));
         List<WearLogPO> logs = wearLogMapper.selectList(new LambdaQueryWrapper<WearLogPO>()
-                .eq(WearLogPO::getUserId, USER_ID)
+                .eq(WearLogPO::getUserId, CurrentUser.id())
                 .select(WearLogPO::getItemId, WearLogPO::getWornAt));
 
         Map<Long, Long> wearCounts = new HashMap<Long, Long>();

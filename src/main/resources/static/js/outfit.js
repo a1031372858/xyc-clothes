@@ -94,6 +94,10 @@ function createPiece(category) {
         + "<label class=\"new-field\" hidden>价格<input class=\"price\" type=\"number\" min=\"0\" step=\"0.01\"></label>"
         + "<label class=\"new-field\" hidden>购买时间<input class=\"purchased\" type=\"date\"></label>"
         + "<button class=\"button secondary remove-piece\" type=\"button\">删除</button>";
+    enhanceDateField(piece.querySelector(".purchased"), {
+        allowClear: true,
+        placeholder: "选择购买时间"
+    });
     if (category) {
         piece.querySelector(".category").value = category;
     }
@@ -159,8 +163,44 @@ function loadOptions() {
 
 function resetForm() {
     wornAt.value = todayText();
+    refreshDateField(wornAt);
     pieces.innerHTML = "";
     return loadOptions();
+}
+
+function fillYesterday(result) {
+    var items = result && result.items ? result.items : [];
+    if (items.length === 0) {
+        popup("昨天没有穿衣记录");
+        return;
+    }
+    var usable = [];
+    var skipped = [];
+    for (var i = 0; i < items.length; i++) {
+        var item = items[i];
+        if (!item || item.deleted || !item.itemId) {
+            skipped.push(item && item.itemName ? item.itemName : "未命名衣服");
+        } else {
+            usable.push(item);
+        }
+    }
+    if (usable.length === 0) {
+        popup("昨天的衣服都已删除，无法复制");
+        return;
+    }
+    pieces.innerHTML = "";
+    for (var j = 0; j < usable.length; j++) {
+        var piece = createPiece(usable[j].category);
+        piece.querySelector(".mode").value = "existing";
+        syncMode(piece);
+        fillItemSelect(piece);
+        piece.querySelector(".item").value = String(usable[j].itemId);
+        pieces.appendChild(piece);
+    }
+    refreshPieces();
+    if (skipped.length > 0) {
+        popup("已填入昨日穿搭，已跳过删除的衣服：" + skipped.join("、"));
+    }
 }
 
 document.getElementById("add-piece").addEventListener("click", function () {
@@ -168,9 +208,26 @@ document.getElementById("add-piece").addEventListener("click", function () {
     refreshPieces();
 });
 
+document.getElementById("copy-yesterday").addEventListener("click", function () {
+    var button = document.getElementById("copy-yesterday");
+    if (button.disabled) {
+        return;
+    }
+    button.disabled = true;
+    requestJson("/api/outfit/yesterday").then(fillYesterday).catch(function (error) {
+        popup(error.message);
+    }).then(function () {
+        button.disabled = false;
+    });
+});
+
 document.getElementById("outfit-form").addEventListener("submit", function (event) {
     event.preventDefault();
     if (saveButton.disabled) {
+        return;
+    }
+    if (!wornAt.value) {
+        popup("穿着时间不能为空");
         return;
     }
     saveButton.disabled = true;
@@ -198,4 +255,7 @@ document.getElementById("outfit-form").addEventListener("submit", function (even
 });
 
 wornAt.value = todayText();
-loadOptions();
+enhanceDateField(wornAt, {
+    placeholder: "选择穿着时间"
+});
+requireLogin().then(loadOptions);

@@ -31,7 +31,7 @@ public class ItemController {
     private final ItemService itemService;
 
     /**
-     * 分页查询用户 1 的衣服列表，每页 20 条，不含已软删除的数据。可按种类、名称、价格范围、穿衣次数范围筛选，结果带穿衣次数。category 传 COAT、INNER、PANTS、SHOES。sort 传 price 或 wearCount，order 传 asc 或 desc，相同值再按 id 升序。不传 sort 时按 id 升序。page 从 1 开始
+     * 分页查询当前登录用户的衣服列表，每页 20 条，不含已软删除的数据。可按种类、名称、价格范围、穿衣次数范围筛选，结果带穿衣次数。category 传 COAT、INNER、PANTS、SHOES。sort 传 price 或 wearCount，order 传 asc 或 desc，相同值再按 id 升序。不传 sort 时按 id 升序。page 从 1 开始
      */
     @GetMapping("/list")
     public PageResult<ItemListVO> listItems(@RequestParam(value = "category", required = false) String category,
@@ -47,7 +47,7 @@ public class ItemController {
     }
 
     /**
-     * 查询用户 1 未删除的衣服选项，供穿搭下拉列表使用，不分页
+     * 查询当前登录用户未删除的衣服选项，供穿搭下拉列表使用，不分页
      */
     @GetMapping("/options")
     public List<ItemOptionVO> listOptions() {
@@ -55,7 +55,7 @@ public class ItemController {
     }
 
     /**
-     * 通过 Excel 导入衣服
+     * 通过 Excel 导入衣服。按当前登录用户新增，模板列为分类、名称、价格、购买时间
      */
     @PostMapping(value = "/import", consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
     public ImportResult importItems(@RequestParam("file") MultipartFile file) {

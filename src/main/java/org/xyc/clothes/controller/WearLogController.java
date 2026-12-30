@@ -28,7 +28,7 @@ public class WearLogController {
     private final WearLogService wearLogService;
 
     /**
-     * 按天分页查询用户 1 的穿衣记录，每页 7 天。每天带当天衣服及当前价格。wornDate 传 yyyy-MM-dd 时只返回这一天，格式不对时返回空列表。page 从 1 开始
+     * 按天分页查询当前登录用户的穿衣记录，每页 7 天。每天带当天衣服及当前价格。wornDate 传 yyyy-MM-dd 时只返回这一天，格式不对时返回空列表。page 从 1 开始
      */
     @GetMapping("/list")
     public PageResult<WearLogDayVO> listWearLogs(@RequestParam(value = "page", required = false) Integer page,
@@ -45,7 +45,7 @@ public class WearLogController {
     }
 
     /**
-     * 导出用户 1 的全部穿衣记录，顺序与列表一致。第一列为从 1 开始的序号，不包含衣服 ID，价格为衣服当前价格，穿着时间只写年月日
+     * 导出当前登录用户的全部穿衣记录，顺序与列表一致。第一列为从 1 开始的序号，不包含衣服 ID，价格为衣服当前价格，穿着时间只写年月日
      */
     @GetMapping("/export")
     public void exportWearLogs(HttpServletResponse response) throws IOException {

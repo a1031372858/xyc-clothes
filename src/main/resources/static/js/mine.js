@@ -45,4 +45,4 @@ function loadMine() {
 }
 
 category.addEventListener("change", loadMine);
-loadMine();
+requireLogin().then(loadMine);

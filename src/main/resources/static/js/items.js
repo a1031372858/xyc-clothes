@@ -160,4 +160,4 @@ importFile.addEventListener("change", function () {
     });
 });
 
-loadItems();
+requireLogin().then(loadItems);

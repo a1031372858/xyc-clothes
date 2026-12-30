@@ -71,12 +71,115 @@ function requestJson(url, options) {
                     body = null;
                 }
             }
+            if (response.status === 401 && String(url).indexOf("/api/auth/") !== 0) {
+                location.href = "/login.html";
+                throw new Error("请先登录");
+            }
             if (!response.ok) {
                 var detail = body && body.message ? body.message : "请求失败（" + response.status + "）";
                 throw new Error(detail);
             }
             return body;
         });
+    });
+}
+
+function closeUserMenu() {
+    var menu = document.getElementById("user-menu");
+    var button = document.getElementById("user-menu-button");
+    var list = document.getElementById("user-menu-list");
+    if (!menu || !button || !list) {
+        return;
+    }
+    list.hidden = true;
+    button.setAttribute("aria-expanded", "false");
+    menu.classList.remove("is-open");
+}
+
+function openUserMenu() {
+    var menu = document.getElementById("user-menu");
+    var button = document.getElementById("user-menu-button");
+    var list = document.getElementById("user-menu-list");
+    if (!menu || !button || !list) {
+        return;
+    }
+    list.hidden = false;
+    button.setAttribute("aria-expanded", "true");
+    menu.classList.add("is-open");
+}
+
+function bindUserMenu() {
+    var menu = document.getElementById("user-menu");
+    var button = document.getElementById("user-menu-button");
+    var list = document.getElementById("user-menu-list");
+    if (!menu || !button || !list) {
+        return;
+    }
+    menu.addEventListener("mouseenter", function () {
+        menu.setAttribute("data-hover-open", "1");
+        openUserMenu();
+    });
+    menu.addEventListener("mouseleave", function () {
+        menu.removeAttribute("data-hover-open");
+        closeUserMenu();
+    });
+    button.addEventListener("click", function (event) {
+        event.preventDefault();
+        event.stopPropagation();
+        if (list.hidden) {
+            openUserMenu();
+        } else if (!menu.hasAttribute("data-hover-open")) {
+            closeUserMenu();
+        }
+    });
+    document.addEventListener("click", function (event) {
+        if (!menu.contains(event.target)) {
+            closeUserMenu();
+        }
+    });
+    document.getElementById("logout-button").addEventListener("click", function () {
+        requestJson("/api/auth/logout", { method: "POST" }).then(function () {
+            location.href = "/";
+        }).catch(function () {
+            location.href = "/";
+        });
+    });
+}
+
+function renderUserBar(user) {
+    var bar = document.getElementById("user-bar");
+    if (!bar) {
+        return;
+    }
+    var name = user && user.nickname ? user.nickname : "已登录";
+    bar.innerHTML = "<div class=\"user-menu\" id=\"user-menu\">"
+        + "<button class=\"user-name\" id=\"user-menu-button\" type=\"button\" aria-haspopup=\"true\" aria-expanded=\"false\">"
+        + escapeHtml(name) + "</button>"
+        + "<div class=\"user-menu-list\" id=\"user-menu-list\" hidden>"
+        + "<a href=\"/profile.html\">个人信息</a>"
+        + "<a href=\"/password.html\">修改密码</a>"
+        + "<button type=\"button\" id=\"logout-button\">退出</button>"
+        + "</div></div>";
+    bindUserMenu();
+}
+
+function requireLogin() {
+    return requestJson("/api/auth/me").then(function (user) {
+        renderUserBar(user);
+        return user;
+    }).catch(function (error) {
+        if (location.pathname.indexOf("login.html") === -1) {
+            location.href = "/login.html";
+        }
+        throw error;
+    });
+}
+
+function redirectIfLoggedIn() {
+    return requestJson("/api/auth/me").then(function () {
+        location.href = "/wardrobe.html";
+    }).catch(function () {
+        return null;
     });
 }
 

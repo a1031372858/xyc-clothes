@@ -1,23 +1,20 @@
 package org.xyc.clothes.service;
 
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
-import com.baomidou.mybatisplus.core.conditions.update.LambdaUpdateWrapper;
-import com.baomidou.mybatisplus.core.toolkit.support.SFunction;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.multipart.MultipartFile;
+import org.xyc.clothes.common.auth.CurrentUser;
 import org.xyc.clothes.common.constant.ItemCategoryConstant;
 import org.xyc.clothes.excel.CategoryDropDownHandler;
 import org.xyc.clothes.excel.ExcelHelper;
 import org.xyc.clothes.excel.ItemCategory;
 import org.xyc.clothes.mapper.ItemMapper;
-import org.xyc.clothes.mapper.UserMapper;
 import org.xyc.clothes.mapper.WearLogMapper;
 import org.xyc.clothes.model.excel.ItemExcel;
 import org.xyc.clothes.model.excel.ItemExportExcel;
 import org.xyc.clothes.model.po.ItemPO;
-import org.xyc.clothes.model.po.UserPO;
 import org.xyc.clothes.model.po.WearLogPO;
 import org.xyc.clothes.model.result.ImportResult;
 import org.xyc.clothes.model.result.PageResult;
@@ -28,15 +25,11 @@ import javax.servlet.http.HttpServletResponse;
 import java.io.IOException;
 import java.math.BigDecimal;
 import java.util.ArrayList;
-import java.util.Arrays;
 import java.util.Collections;
 import java.util.Comparator;
 import java.util.HashMap;
-import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
-import java.util.Objects;
-import java.util.Set;
 
 /**
  * @author xuyachang
@@ -48,13 +41,13 @@ public class ItemService {
 
     private static final BigDecimal MAX_PRICE = new BigDecimal("99999999.99");
 
-    private static final Long USER_ID = 1L;
-
     private final ItemMapper itemMapper;
 
-    private final UserMapper userMapper;
-
     private final WearLogMapper wearLogMapper;
+
+    private Long userId() {
+        return CurrentUser.id();
+    }
 
     public PageResult<ItemListVO> listItems(String category, String name, BigDecimal minPrice, BigDecimal maxPrice,
                                             Integer minWearCount, Integer maxWearCount, String sort, String order,
@@ -64,7 +57,7 @@ public class ItemService {
 
     public List<ItemOptionVO> listOptions() {
         List<ItemPO> items = itemMapper.selectList(new LambdaQueryWrapper<ItemPO>()
-                .eq(ItemPO::getUserId, USER_ID)
+                .eq(ItemPO::getUserId, userId())
                 .orderByAsc(ItemPO::getId));
         List<ItemOptionVO> result = new ArrayList<ItemOptionVO>();
         for (ItemPO item : items) {
@@ -106,7 +99,7 @@ public class ItemService {
         }
 
         LambdaQueryWrapper<ItemPO> wrapper = new LambdaQueryWrapper<ItemPO>()
-                .eq(ItemPO::getUserId, USER_ID);
+                .eq(ItemPO::getUserId, userId());
         if (categoryCode != null) {
             wrapper.eq(ItemPO::getCategory, categoryCode);
         }
@@ -200,7 +193,7 @@ public class ItemService {
 
     private Map<Long, Long> loadWearCounts() {
         List<WearLogPO> logs = wearLogMapper.selectList(new LambdaQueryWrapper<WearLogPO>()
-                .eq(WearLogPO::getUserId, USER_ID)
+                .eq(WearLogPO::getUserId, userId())
                 .select(WearLogPO::getItemId));
         Map<Long, Long> wearCounts = new HashMap<Long, Long>();
         for (WearLogPO log : logs) {
@@ -262,11 +255,8 @@ public class ItemService {
             if (row == null || row.emptyRow()) {
                 continue;
             }
-            row.setPhone(ExcelHelper.trimToNull(row.getPhone()));
             row.setCategory(ExcelHelper.trimToNull(row.getCategory()));
             row.setName(ExcelHelper.trimToNull(row.getName()));
-            row.setItemCode(ExcelHelper.trimToNull(row.getItemCode()));
-            row.setNote(ExcelHelper.trimToNull(row.getNote()));
             rows.add(row);
             rowNumbers.add(i + 2);
         }
@@ -275,17 +265,14 @@ public class ItemService {
             return result;
         }
 
-        Map<String, UserPO> users = loadUsersByPhone(phonesOf(rows));
-        Map<Long, ItemPO> existingItems = loadItems(idsOf(rows));
-        Set<Long> seenIds = new HashSet<Long>();
         for (int i = 0; i < rows.size(); i++) {
-            validateRow(rows.get(i), rowNumbers.get(i), users, existingItems, seenIds, result);
+            validateRow(rows.get(i), rowNumbers.get(i), result);
         }
         if (!result.getErrors().isEmpty()) {
             return result;
         }
         for (ItemExcel row : rows) {
-            save(row, users.get(row.getPhone()));
+            save(row);
         }
         result.setSuccessCount(rows.size());
         return result;
@@ -312,23 +299,11 @@ public class ItemService {
 
     public void downloadImportTemplate(HttpServletResponse response) throws IOException {
         ExcelHelper.write(response, "衣服导入模板", ItemExcel.class, Collections.emptyList(),
-                Arrays.asList("createdAt", "updatedAt"), new CategoryDropDownHandler(2));
+                null, new CategoryDropDownHandler(0));
     }
 
-    private void validateRow(ItemExcel row, int rowNumber, Map<String, UserPO> users, Map<Long, ItemPO> existingItems,
-                             Set<Long> seenIds, ImportResult result) {
+    private void validateRow(ItemExcel row, int rowNumber, ImportResult result) {
         String prefix = "第" + rowNumber + "行：";
-        UserPO user = null;
-        if (row.getPhone() == null) {
-            result.getErrors().add(prefix + "手机号不能为空");
-        } else if (row.getPhone().length() > 20) {
-            result.getErrors().add(prefix + "手机号不能超过20个字符");
-        } else {
-            user = users.get(row.getPhone());
-            if (user == null) {
-                result.getErrors().add(prefix + "手机号不存在");
-            }
-        }
         if (row.getCategory() == null) {
             result.getErrors().add(prefix + "分类不能为空");
         } else {
@@ -344,30 +319,9 @@ public class ItemService {
         } else if (row.getName().length() > 128) {
             result.getErrors().add(prefix + "名称不能超过128个字符");
         }
-        if (row.getItemCode() != null && row.getItemCode().length() > 16) {
-            result.getErrors().add(prefix + "衣服编码不能超过16个字符");
-        }
-        if (row.getNote() != null && row.getNote().length() > 512) {
-            result.getErrors().add(prefix + "备注不能超过512个字符");
-        }
         String priceError = checkPrice(row.getPrice());
         if (priceError != null) {
             result.getErrors().add(prefix + priceError);
-        }
-        if (row.getId() == null) {
-            return;
-        }
-        if (!seenIds.add(row.getId())) {
-            result.getErrors().add(prefix + "衣物ID在文件中重复");
-            return;
-        }
-        ItemPO existing = existingItems.get(row.getId());
-        if (existing == null) {
-            result.getErrors().add(prefix + "衣物不存在或已删除");
-            return;
-        }
-        if (user != null && !Objects.equals(existing.getUserId(), user.getId())) {
-            result.getErrors().add(prefix + "该衣物不属于此手机号");
         }
     }
 
@@ -387,79 +341,13 @@ public class ItemService {
         return null;
     }
 
-    private void save(ItemExcel row, UserPO user) {
-        if (row.getId() == null) {
-            ItemPO item = new ItemPO();
-            item.setUserId(user.getId());
-            item.setCategory(row.getCategory());
-            item.setName(row.getName());
-            item.setItemCode(row.getItemCode());
-            item.setPrice(row.getPrice());
-            item.setPurchasedAt(row.getPurchasedAt());
-            item.setNote(row.getNote());
-            itemMapper.insert(item);
-            return;
-        }
-        LambdaUpdateWrapper<ItemPO> wrapper = new LambdaUpdateWrapper<ItemPO>();
-        wrapper.eq(ItemPO::getId, row.getId())
-                .set(ItemPO::getCategory, row.getCategory())
-                .set(ItemPO::getName, row.getName());
-        assignOptional(wrapper, "item_code", ItemPO::getItemCode, row.getItemCode());
-        assignOptional(wrapper, "price", ItemPO::getPrice, row.getPrice());
-        assignOptional(wrapper, "purchased_at", ItemPO::getPurchasedAt, row.getPurchasedAt());
-        assignOptional(wrapper, "note", ItemPO::getNote, row.getNote());
-        itemMapper.update(null, wrapper);
-    }
-
-    private void assignOptional(LambdaUpdateWrapper<ItemPO> wrapper, String column, SFunction<ItemPO, ?> field, Object value) {
-        if (value == null) {
-            wrapper.setSql(column + " = null");
-        } else {
-            wrapper.set(field, value);
-        }
-    }
-
-    private Set<String> phonesOf(List<ItemExcel> rows) {
-        Set<String> phones = new HashSet<String>();
-        for (ItemExcel row : rows) {
-            if (row.getPhone() != null) {
-                phones.add(row.getPhone());
-            }
-        }
-        return phones;
-    }
-
-    private Set<Long> idsOf(List<ItemExcel> rows) {
-        Set<Long> ids = new HashSet<Long>();
-        for (ItemExcel row : rows) {
-            if (row.getId() != null) {
-                ids.add(row.getId());
-            }
-        }
-        return ids;
-    }
-
-    private Map<String, UserPO> loadUsersByPhone(Set<String> phones) {
-        if (phones.isEmpty()) {
-            return Collections.emptyMap();
-        }
-        List<UserPO> users = userMapper.selectList(new LambdaQueryWrapper<UserPO>().in(UserPO::getPhone, phones));
-        Map<String, UserPO> map = new HashMap<String, UserPO>();
-        for (UserPO user : users) {
-            map.put(user.getPhone(), user);
-        }
-        return map;
-    }
-
-    private Map<Long, ItemPO> loadItems(Set<Long> ids) {
-        if (ids.isEmpty()) {
-            return Collections.emptyMap();
-        }
-        List<ItemPO> items = itemMapper.selectList(new LambdaQueryWrapper<ItemPO>().in(ItemPO::getId, ids));
-        Map<Long, ItemPO> map = new HashMap<Long, ItemPO>();
-        for (ItemPO item : items) {
-            map.put(item.getId(), item);
-        }
-        return map;
+    private void save(ItemExcel row) {
+        ItemPO item = new ItemPO();
+        item.setUserId(userId());
+        item.setCategory(row.getCategory());
+        item.setName(row.getName());
+        item.setPrice(row.getPrice());
+        item.setPurchasedAt(row.getPurchasedAt());
+        itemMapper.insert(item);
     }
 }

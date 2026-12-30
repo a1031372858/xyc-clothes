@@ -6,6 +6,7 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.multipart.MultipartFile;
 import org.xyc.clothes.common.constant.ItemCategoryConstant;
+import org.xyc.clothes.common.auth.CurrentUser;
 import org.xyc.clothes.excel.CategoryDropDownHandler;
 import org.xyc.clothes.excel.ExcelHelper;
 import org.xyc.clothes.excel.ItemCategory;
@@ -46,8 +47,6 @@ import java.util.Set;
 @Service
 @RequiredArgsConstructor
 public class WearLogService {
-
-    private static final Long USER_ID = 1L;
 
     private static final DateTimeFormatter WORN_DATE = DateTimeFormatter.ofPattern("yyyy-MM-dd");
 
@@ -130,7 +129,7 @@ public class WearLogService {
 
     private List<WearLogPO> queryWearLogs(String wornDate) {
         LambdaQueryWrapper<WearLogPO> wrapper = new LambdaQueryWrapper<WearLogPO>()
-                .eq(WearLogPO::getUserId, USER_ID);
+                .eq(WearLogPO::getUserId, CurrentUser.id());
         if (!ExcelHelper.blank(wornDate)) {
             LocalDate date;
             try {
@@ -192,7 +191,7 @@ public class WearLogService {
         for (WearLogExcel row : rows) {
             ItemPO item = resolveItem(row, existingByName, createdByName);
             WearLogPO log = new WearLogPO();
-            log.setUserId(USER_ID);
+            log.setUserId(CurrentUser.id());
             log.setItemId(item.getId());
             log.setItemName(item.getName());
             log.setItemCode(item.getItemCode());
@@ -297,7 +296,7 @@ public class WearLogService {
             return created;
         }
         ItemPO item = new ItemPO();
-        item.setUserId(USER_ID);
+        item.setUserId(CurrentUser.id());
         item.setCategory(row.getCategory());
         item.setName(row.getName());
         item.setItemCode(row.getItemCode());
@@ -325,7 +324,7 @@ public class WearLogService {
     }
 
     private Map<String, List<ItemPO>> loadItemsByName() {
-        List<ItemPO> items = itemMapper.selectList(new LambdaQueryWrapper<ItemPO>().eq(ItemPO::getUserId, USER_ID));
+        List<ItemPO> items = itemMapper.selectList(new LambdaQueryWrapper<ItemPO>().eq(ItemPO::getUserId, CurrentUser.id()));
         Map<String, List<ItemPO>> map = new HashMap<String, List<ItemPO>>();
         for (ItemPO item : items) {
             List<ItemPO> group = map.get(item.getName());
@@ -339,7 +338,7 @@ public class WearLogService {
     }
 
     private List<ItemPO> loadItemsIncludingDeleted() {
-        return itemMapper.selectIdPriceCategoryIncludingDeleted(USER_ID);
+        return itemMapper.selectIdPriceCategoryIncludingDeleted(CurrentUser.id());
     }
 
     private Map<Long, BigDecimal> toPriceMap(List<ItemPO> items) {

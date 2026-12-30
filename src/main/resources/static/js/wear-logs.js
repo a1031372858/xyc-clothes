@@ -16,6 +16,11 @@ function selectedDate() {
     return input && input.value ? String(input.value).trim() : "";
 }
 
+enhanceDateField(filters.elements.namedItem("wornDate"), {
+    allowClear: true,
+    placeholder: "选择穿着日期"
+});
+
 function filterQuery() {
     var params = new URLSearchParams();
     var wornDate = selectedDate();
@@ -24,6 +29,32 @@ function filterQuery() {
     }
     var text = params.toString();
     return text ? "?" + text : "";
+}
+
+function dayTotalValue(items) {
+    var cents = 0;
+    var hasPrice = false;
+    for (var i = 0; i < items.length; i++) {
+        var price = items[i].price;
+        if (price == null || price === "") {
+            continue;
+        }
+        hasPrice = true;
+        cents += Math.round(Number(price) * 100);
+    }
+    if (!hasPrice) {
+        return null;
+    }
+    return cents / 100;
+}
+
+function dayHeadMeta(items) {
+    var text = items.length + " 件";
+    var total = dayTotalValue(items);
+    if (total != null) {
+        text += " · 总价值 " + formatPrice(total);
+    }
+    return text;
 }
 
 function renderLogs(result) {
@@ -49,7 +80,7 @@ function renderLogs(result) {
         var items = day.items || [];
         html += "<section class=\"panel wear-day\">"
             + "<div class=\"wear-day-head\"><strong>" + escapeHtml(day.wornDate) + "</strong><span>"
-            + items.length + " 件</span></div>"
+            + escapeHtml(dayHeadMeta(items)) + "</span></div>"
             + "<div class=\"wear-cards\">";
         for (var j = 0; j < items.length; j++) {
             var item = items[j];
@@ -84,7 +115,10 @@ filters.addEventListener("submit", function (event) {
 });
 
 document.getElementById("clear-filters").addEventListener("click", function () {
+    var wornDate = filters.elements.namedItem("wornDate");
     filters.reset();
+    wornDate.value = "";
+    refreshDateField(wornDate);
     page = 1;
     loadLogs();
 });
@@ -101,4 +135,4 @@ pager.next.addEventListener("click", function () {
     loadLogs();
 });
 
-loadLogs();
+requireLogin().then(loadLogs);
