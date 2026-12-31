@@ -5,6 +5,7 @@ import com.alibaba.excel.annotation.write.style.ColumnWidth;
 import lombok.Data;
 import org.xyc.clothes.excel.LocalDateTimeConverter;
 
+import java.io.File;
 import java.math.BigDecimal;
 import java.time.LocalDateTime;
 
@@ -35,4 +36,8 @@ public class ItemExportExcel {
 
     @ExcelProperty(value = "购买时间", converter = LocalDateTimeConverter.class)
     private LocalDateTime purchasedAt;
+
+    @ExcelProperty("图片")
+    @ColumnWidth(18)
+    private File image;
 }

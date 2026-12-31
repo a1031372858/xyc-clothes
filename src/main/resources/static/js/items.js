@@ -26,6 +26,15 @@ var itemForm = document.getElementById("item-form");
 var itemFormResult = document.getElementById("item-form-result");
 var itemDialogCancel = document.getElementById("item-dialog-cancel");
 var itemDialogReady = false;
+var tableWrap = document.getElementById("table-wrap");
+var gallery = document.getElementById("gallery");
+var gallerySort = document.getElementById("gallery-sort");
+var viewModeBox = document.getElementById("view-mode");
+var imagePreview = document.getElementById("item-image-preview");
+var imagePreviewImg = document.getElementById("item-image-preview-img");
+var imageName = document.getElementById("item-image-name");
+var imagePreviewUrl = "";
+var viewMode = localStorage.getItem("wardrobeViewMode") === "gallery" ? "gallery" : "list";
 
 function filterQuery() {
     var data = new FormData(filters);
@@ -126,6 +135,7 @@ function openItemDialog() {
     itemForm.reset();
     refreshSelect(itemForm.elements.namedItem("category"));
     refreshDateField(itemForm.elements.namedItem("purchasedAt"));
+    clearImagePreview();
     showResult(itemFormResult, "");
     itemDialog.hidden = false;
     document.body.classList.add("item-dialog-open");
@@ -135,12 +145,67 @@ function openItemDialog() {
 function itemPayload() {
     var priceText = String(itemForm.elements.namedItem("price").value || "").trim();
     var purchasedAt = String(itemForm.elements.namedItem("purchasedAt").value || "").trim();
+    var imageInput = itemForm.elements.namedItem("image");
     return {
         category: itemForm.elements.namedItem("category").value,
         name: String(itemForm.elements.namedItem("name").value || "").trim(),
-        price: priceText ? Number(priceText) : null,
-        purchasedAt: purchasedAt || null
+        price: priceText,
+        purchasedAt: purchasedAt,
+        image: imageInput && imageInput.files ? imageInput.files[0] : null
     };
+}
+
+function clearImagePreview() {
+    if (imagePreviewUrl) {
+        URL.revokeObjectURL(imagePreviewUrl);
+        imagePreviewUrl = "";
+    }
+    if (imagePreview) {
+        imagePreview.hidden = true;
+    }
+    if (imagePreviewImg) {
+        imagePreviewImg.removeAttribute("src");
+    }
+    if (imageName) {
+        imageName.textContent = "未选择图片";
+        imageName.className = "item-image-name";
+    }
+}
+
+function showImagePreview(file) {
+    clearImagePreview();
+    if (!file || !imagePreview || !imagePreviewImg) {
+        return;
+    }
+    imagePreviewUrl = URL.createObjectURL(file);
+    imagePreviewImg.src = imagePreviewUrl;
+    imagePreview.hidden = false;
+    if (imageName) {
+        imageName.textContent = file.name;
+        imageName.className = "item-image-name is-chosen";
+    }
+}
+
+function applyViewMode() {
+    var galleryMode = viewMode === "gallery";
+    if (tableWrap) {
+        tableWrap.hidden = galleryMode;
+    }
+    if (gallery) {
+        gallery.hidden = !galleryMode;
+    }
+    if (gallerySort) {
+        gallerySort.hidden = !galleryMode;
+    }
+    if (viewModeBox) {
+        var buttons = viewModeBox.querySelectorAll(".view-mode-btn");
+        for (var i = 0; i < buttons.length; i++) {
+            var button = buttons[i];
+            var active = button.getAttribute("data-view") === viewMode;
+            button.className = active ? "view-mode-btn is-active" : "view-mode-btn";
+            button.setAttribute("aria-pressed", active ? "true" : "false");
+        }
+    }
 }
 
 function refreshSortHeaders() {
@@ -171,13 +236,21 @@ function renderItems(result) {
     var view = applyPager(pager, result, "件");
     page = view.page;
     var items = view.records;
+    applyViewMode();
     if (items.length === 0) {
         rows.innerHTML = "";
+        if (gallery) {
+            gallery.innerHTML = "";
+        }
         empty.hidden = false;
         empty.textContent = result && Number(result.total) > 0 ? "这一页没有数据" : "没有符合条件的衣服";
         return;
     }
     empty.hidden = true;
+    if (viewMode === "gallery") {
+        renderGallery(items);
+        return;
+    }
     var html = "";
     for (var i = 0; i < items.length; i++) {
         var item = items[i];
@@ -194,6 +267,27 @@ function renderItems(result) {
     rows.innerHTML = html;
 }
 
+function renderGallery(items) {
+    var html = "";
+    for (var i = 0; i < items.length; i++) {
+        var item = items[i];
+        var photo = item.hasImage
+            ? "<img class=\"gallery-photo\" src=\"/api/item/image?id=" + encodeURIComponent(item.id) + "\" alt=\"" + escapeHtml(item.name) + "\">"
+            : "<div class=\"gallery-placeholder\">暂无图片</div>";
+        html += "<article class=\"gallery-card\">"
+            + photo
+            + "<div class=\"gallery-body\">"
+            + "<strong>" + escapeHtml(item.name) + "</strong>"
+            + "<div class=\"gallery-meta\">"
+            + "<span>" + escapeHtml(categoryLabel(item.category)) + "</span>"
+            + "<span>" + escapeHtml(formatPrice(item.price) || "未填价格") + "</span>"
+            + "<span>穿过 " + escapeHtml(item.wearCount) + " 次</span>"
+            + "</div></div></article>";
+    }
+    gallery.innerHTML = html;
+    rows.innerHTML = "";
+}
+
 function loadItems() {
     refreshSortHeaders();
     refreshMoreFilterButton();
@@ -203,6 +297,9 @@ function loadItems() {
     summary.textContent = "正在加载…";
     return requestJson("/api/item/list" + listQs).then(renderItems).catch(function (error) {
         rows.innerHTML = "";
+        if (gallery) {
+            gallery.innerHTML = "";
+        }
         empty.hidden = false;
         empty.textContent = error.message;
         summary.textContent = "";
@@ -348,10 +445,21 @@ if (itemForm) {
             showResult(itemFormResult, "名称不能为空", null, true);
             return;
         }
+        var body = new FormData();
+        body.append("category", payload.category);
+        body.append("name", payload.name);
+        if (payload.price) {
+            body.append("price", payload.price);
+        }
+        if (payload.purchasedAt) {
+            body.append("purchasedAt", payload.purchasedAt);
+        }
+        if (payload.image) {
+            body.append("image", payload.image);
+        }
         requestJson("/api/item", {
             method: "POST",
-            headers: { "Content-Type": "application/json" },
-            body: JSON.stringify(payload)
+            body: body
         }).then(function () {
             closeItemDialog();
             showResult(importResult, "已添加衣服");
@@ -369,4 +477,33 @@ document.addEventListener("keydown", function (event) {
     }
 });
 
+if (itemForm && itemForm.elements.namedItem("image")) {
+    itemForm.elements.namedItem("image").addEventListener("change", function () {
+        var file = this.files && this.files[0];
+        if (!file) {
+            clearImagePreview();
+            return;
+        }
+        showImagePreview(file);
+    });
+}
+
+if (viewModeBox) {
+    viewModeBox.addEventListener("click", function (event) {
+        var button = event.target.closest ? event.target.closest(".view-mode-btn") : null;
+        if (!button || !viewModeBox.contains(button)) {
+            return;
+        }
+        var nextMode = button.getAttribute("data-view") === "gallery" ? "gallery" : "list";
+        if (nextMode === viewMode) {
+            return;
+        }
+        viewMode = nextMode;
+        localStorage.setItem("wardrobeViewMode", viewMode);
+        applyViewMode();
+        loadItems();
+    });
+}
+
+applyViewMode();
 requireLogin().then(loadItems);

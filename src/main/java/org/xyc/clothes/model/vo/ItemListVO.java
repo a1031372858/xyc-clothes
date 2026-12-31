@@ -55,6 +55,16 @@ public class ItemListVO {
     private String note;
 
     /**
+     * 是否有衣服图片
+     */
+    private Boolean hasImage;
+
+    /**
+     * 衣服图片相对路径，仅导出使用
+     */
+    private String imagePath;
+
+    /**
      * 创建时间
      */
     private LocalDateTime createdAt;

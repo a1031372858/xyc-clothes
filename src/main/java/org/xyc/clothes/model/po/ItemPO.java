@@ -63,6 +63,11 @@ public class ItemPO {
     private String note;
 
     /**
+     * 衣服图片相对路径；可空
+     */
+    private String imagePath;
+
+    /**
      * 创建时间
      */
     private LocalDateTime createdAt;

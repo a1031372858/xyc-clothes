@@ -3,6 +3,7 @@ package org.xyc.clothes.excel;
 import com.alibaba.excel.EasyExcel;
 import com.alibaba.excel.exception.ExcelDataConvertException;
 import com.alibaba.excel.write.builder.ExcelWriterBuilder;
+import com.alibaba.excel.write.handler.RowWriteHandler;
 import com.alibaba.excel.write.handler.SheetWriteHandler;
 import org.springframework.web.multipart.MultipartFile;
 
@@ -70,12 +71,26 @@ public final class ExcelHelper {
         String downloadName = fileName + LocalDateTime.now().format(DOWNLOAD_TIME);
         String encoded = URLEncoder.encode(downloadName + ".xlsx", "UTF-8").replace("+", "%20");
         response.setHeader("Content-Disposition", "attachment;filename*=utf-8''" + encoded);
+        write(response, fileName, head, data, excludeFields, handler, null);
+    }
+
+    public static void write(HttpServletResponse response, String fileName, Class<?> head, List<?> data,
+                             Collection<String> excludeFields, SheetWriteHandler handler,
+                             RowWriteHandler rowHandler) throws IOException {
+        response.setContentType("application/vnd.openxmlformats-officedocument.spreadsheetml.sheet");
+        response.setCharacterEncoding("utf-8");
+        String downloadName = fileName + LocalDateTime.now().format(DOWNLOAD_TIME);
+        String encoded = URLEncoder.encode(downloadName + ".xlsx", "UTF-8").replace("+", "%20");
+        response.setHeader("Content-Disposition", "attachment;filename*=utf-8''" + encoded);
         ExcelWriterBuilder builder = EasyExcel.write(response.getOutputStream(), head);
         if (excludeFields != null && !excludeFields.isEmpty()) {
             builder.excludeColumnFieldNames(excludeFields);
         }
         if (handler != null) {
             builder.registerWriteHandler(handler);
+        }
+        if (rowHandler != null) {
+            builder.registerWriteHandler(rowHandler);
         }
         builder.sheet(fileName).doWrite(data);
     }

@@ -25,6 +25,9 @@ spring:
     store-type: redis
     timeout: 30d
 
+clothes:
+  image-dir: data/item-images
+
 mybatis-plus:
   configuration:
     map-underscore-to-camel-case: true

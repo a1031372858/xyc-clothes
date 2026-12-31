@@ -4,11 +4,11 @@ import lombok.RequiredArgsConstructor;
 import org.springframework.http.MediaType;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PostMapping;
-import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 import org.springframework.web.multipart.MultipartFile;
+import org.xyc.clothes.common.exception.BizException;
 import org.xyc.clothes.model.request.ItemCreateRequest;
 import org.xyc.clothes.model.result.ImportResult;
 import org.xyc.clothes.model.result.PageResult;
@@ -57,11 +57,28 @@ public class ItemController {
     }
 
     /**
-     * 为当前登录用户新增一件衣服。分类传 COAT、INNER、PANTS、SHOES，名称必填，价格和购买时间可空。购买时间格式为 yyyy-MM-dd，也可带时分秒
+     * 为当前登录用户新增一件衣服。分类传 COAT、INNER、PANTS、SHOES，名称必填，价格、购买时间和图片可空。购买时间格式为 yyyy-MM-dd，也可带时分秒。图片只支持 jpg、png、webp
      */
-    @PostMapping
-    public ItemListVO createItem(@RequestBody ItemCreateRequest request) {
-        return itemService.createItem(request);
+    @PostMapping(consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
+    public ItemListVO createItem(@RequestParam("category") String category,
+                                 @RequestParam("name") String name,
+                                 @RequestParam(value = "price", required = false) String price,
+                                 @RequestParam(value = "purchasedAt", required = false) String purchasedAt,
+                                 @RequestParam(value = "image", required = false) MultipartFile image) {
+        ItemCreateRequest request = new ItemCreateRequest();
+        request.setCategory(category);
+        request.setName(name);
+        request.setPrice(parsePrice(price));
+        request.setPurchasedAt(purchasedAt);
+        return itemService.createItem(request, image);
+    }
+
+    /**
+     * 读取当前登录用户某件衣服的图片。没有图片或不属于当前用户时返回错误提示
+     */
+    @GetMapping("/image")
+    public void image(@RequestParam("id") Long id, HttpServletResponse response) throws IOException {
+        itemService.writeImage(id, response);
     }
 
     /**
@@ -94,5 +111,16 @@ public class ItemController {
     @GetMapping("/import-template")
     public void downloadImportTemplate(HttpServletResponse response) throws IOException {
         itemService.downloadImportTemplate(response);
+    }
+
+    private BigDecimal parsePrice(String price) {
+        if (price == null || price.trim().isEmpty()) {
+            return null;
+        }
+        try {
+            return new BigDecimal(price.trim());
+        } catch (NumberFormatException ex) {
+            throw new BizException("价格格式不正确");
+        }
     }
 }

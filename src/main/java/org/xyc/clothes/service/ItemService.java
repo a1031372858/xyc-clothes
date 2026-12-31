@@ -10,6 +10,7 @@ import org.xyc.clothes.common.constant.ItemCategoryConstant;
 import org.xyc.clothes.common.exception.BizException;
 import org.xyc.clothes.excel.ExcelHelper;
 import org.xyc.clothes.excel.ItemCategory;
+import org.xyc.clothes.excel.ItemExportImageHandler;
 import org.xyc.clothes.excel.ItemImportTemplateHandler;
 import org.xyc.clothes.mapper.ItemMapper;
 import org.xyc.clothes.mapper.WearLogMapper;
@@ -24,7 +25,9 @@ import org.xyc.clothes.model.vo.ItemListVO;
 import org.xyc.clothes.model.vo.ItemOptionVO;
 
 import javax.servlet.http.HttpServletResponse;
+import java.io.File;
 import java.io.IOException;
+import java.nio.file.Files;
 import java.math.BigDecimal;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
@@ -56,6 +59,8 @@ public class ItemService {
     private final ItemMapper itemMapper;
 
     private final WearLogMapper wearLogMapper;
+
+    private final ItemImageStore itemImageStore;
 
     private Long userId() {
         return CurrentUser.id();
@@ -228,6 +233,8 @@ public class ItemService {
         vo.setPrice(item.getPrice());
         vo.setPurchasedAt(item.getPurchasedAt());
         vo.setNote(item.getNote());
+        vo.setImagePath(item.getImagePath());
+        vo.setHasImage(item.getImagePath() != null && !item.getImagePath().trim().isEmpty());
         vo.setCreatedAt(item.getCreatedAt());
         vo.setUpdatedAt(item.getUpdatedAt());
         vo.setWearCount(wearCount);
@@ -246,7 +253,7 @@ public class ItemService {
     }
 
     @Transactional(rollbackFor = Exception.class)
-    public ItemListVO createItem(ItemCreateRequest request) {
+    public ItemListVO createItem(ItemCreateRequest request, MultipartFile image) {
         if (request == null) {
             throw new BizException("请填写衣服信息");
         }
@@ -282,7 +289,30 @@ public class ItemService {
         item.setPrice(request.getPrice());
         item.setPurchasedAt(purchasedAt);
         itemMapper.insert(item);
+        if (image != null && !image.isEmpty()) {
+            String imagePath = itemImageStore.save(userId(), item.getId(), image);
+            item.setImagePath(imagePath);
+            itemMapper.updateById(item);
+        }
         return toListVO(item, 0L);
+    }
+
+    public void writeImage(Long id, HttpServletResponse response) throws IOException {
+        if (id == null) {
+            throw new BizException("衣服不存在");
+        }
+        ItemPO item = itemMapper.selectOne(new LambdaQueryWrapper<ItemPO>()
+                .eq(ItemPO::getId, id)
+                .eq(ItemPO::getUserId, userId()));
+        if (item == null || ExcelHelper.blank(item.getImagePath())) {
+            throw new BizException("衣服图片不存在");
+        }
+        File file = itemImageStore.resolve(item.getImagePath());
+        if (file == null) {
+            throw new BizException("衣服图片不存在");
+        }
+        response.setContentType(itemImageStore.contentType(file));
+        Files.copy(file.toPath(), response.getOutputStream());
     }
 
     @Transactional(rollbackFor = Exception.class)
@@ -344,9 +374,13 @@ public class ItemService {
             row.setPrice(item.getPrice());
             row.setPurchasedAt(item.getPurchasedAt());
             row.setWearCount(item.getWearCount());
+            File imageFile = itemImageStore.resolve(item.getImagePath());
+            if (imageFile != null) {
+                row.setImage(imageFile);
+            }
             rows.add(row);
         }
-        ExcelHelper.write(response, "衣服", ItemExportExcel.class, rows);
+        ExcelHelper.write(response, "衣服", ItemExportExcel.class, rows, null, null, new ItemExportImageHandler());
     }
 
     public void downloadImportTemplate(HttpServletResponse response) throws IOException {
