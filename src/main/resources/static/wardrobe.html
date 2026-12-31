@@ -4,7 +4,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>衣橱 - 穿搭手记</title>
-    <link rel="stylesheet" href="/css/app.css?v=50">
+    <link rel="stylesheet" href="/css/app.css?v=51">
 </head>
 <body>
 <header class="topbar">
@@ -57,6 +57,9 @@
             <button class="button" type="submit">查询</button>
             <button class="button secondary" id="clear-filters" type="button">清空</button>
         </div>
+        <div class="add-item">
+            <button class="button" id="add-item-button" type="button">添加衣服</button>
+        </div>
         <div class="quick-import">
             <button class="button secondary" id="quick-import-button" type="button" aria-expanded="false" aria-controls="quick-import-panel">快速导入<span class="more-filter-caret" aria-hidden="true"></span></button>
             <div class="quick-import-panel" id="quick-import-panel" hidden>
@@ -93,7 +96,38 @@
     </div>
     <p id="summary" class="status"></p>
 </main>
+<div class="item-dialog" id="item-dialog" hidden>
+    <div class="item-dialog-mask" id="item-dialog-mask"></div>
+    <form class="item-dialog-panel" id="item-form" role="dialog" aria-modal="true" aria-labelledby="item-dialog-title">
+        <h2 id="item-dialog-title">添加衣服</h2>
+        <div class="item-dialog-fields">
+            <label><span class="label-text">分类<span class="req">*</span></span>
+                <select name="category" required>
+                    <option value="COAT">外套</option>
+                    <option value="INNER">内搭</option>
+                    <option value="PANTS">裤子</option>
+                    <option value="SHOES">鞋子</option>
+                </select>
+            </label>
+            <label><span class="label-text">名称<span class="req">*</span></span>
+                <input name="name" type="text" maxlength="128" autocomplete="off" required>
+            </label>
+            <label><span class="label-text">价格<span class="opt">选填</span></span>
+                <input name="price" type="number" min="0" step="0.01">
+            </label>
+            <label><span class="label-text">购买时间<span class="opt">选填</span></span>
+                <input name="purchasedAt" type="date">
+            </label>
+        </div>
+        <div id="item-form-result" class="result" hidden></div>
+        <div class="item-dialog-actions">
+            <button class="button secondary" id="item-dialog-cancel" type="button">取消</button>
+            <button class="button" type="submit">保存</button>
+        </div>
+    </form>
+</div>
 <script src="/js/common.js?v=14"></script>
-<script src="/js/items.js?v=21"></script>
+<script src="/js/calendar.js?v=4"></script>
+<script src="/js/items.js?v=23"></script>
 </body>
 </html>

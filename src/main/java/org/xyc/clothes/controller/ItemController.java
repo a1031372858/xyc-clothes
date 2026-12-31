@@ -4,10 +4,12 @@ import lombok.RequiredArgsConstructor;
 import org.springframework.http.MediaType;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 import org.springframework.web.multipart.MultipartFile;
+import org.xyc.clothes.model.request.ItemCreateRequest;
 import org.xyc.clothes.model.result.ImportResult;
 import org.xyc.clothes.model.result.PageResult;
 import org.xyc.clothes.model.vo.ItemListVO;
@@ -52,6 +54,14 @@ public class ItemController {
     @GetMapping("/options")
     public List<ItemOptionVO> listOptions() {
         return itemService.listOptions();
+    }
+
+    /**
+     * 为当前登录用户新增一件衣服。分类传 COAT、INNER、PANTS、SHOES，名称必填，价格和购买时间可空。购买时间格式为 yyyy-MM-dd，也可带时分秒
+     */
+    @PostMapping
+    public ItemListVO createItem(@RequestBody ItemCreateRequest request) {
+        return itemService.createItem(request);
     }
 
     /**

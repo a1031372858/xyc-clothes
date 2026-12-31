@@ -19,6 +19,13 @@ var moreFilterButton = document.getElementById("more-filter-button");
 var moreFilterPanel = document.getElementById("more-filter-panel");
 var quickImportButton = document.getElementById("quick-import-button");
 var quickImportPanel = document.getElementById("quick-import-panel");
+var addItemButton = document.getElementById("add-item-button");
+var itemDialog = document.getElementById("item-dialog");
+var itemDialogMask = document.getElementById("item-dialog-mask");
+var itemForm = document.getElementById("item-form");
+var itemFormResult = document.getElementById("item-form-result");
+var itemDialogCancel = document.getElementById("item-dialog-cancel");
+var itemDialogReady = false;
 
 function filterQuery() {
     var data = new FormData(filters);
@@ -87,6 +94,53 @@ function openQuickImport() {
     closeMoreFilter();
     quickImportPanel.hidden = false;
     quickImportButton.setAttribute("aria-expanded", "true");
+}
+
+function prepareItemDialog() {
+    if (!itemForm || itemDialogReady) {
+        return;
+    }
+    enhanceSelects(itemForm);
+    enhanceDateField(itemForm.elements.namedItem("purchasedAt"), {
+        allowClear: true,
+        placeholder: "选择购买时间"
+    });
+    itemDialogReady = true;
+}
+
+function closeItemDialog() {
+    if (!itemDialog) {
+        return;
+    }
+    itemDialog.hidden = true;
+    document.body.classList.remove("item-dialog-open");
+}
+
+function openItemDialog() {
+    if (!itemDialog || !itemForm) {
+        return;
+    }
+    closeMoreFilter();
+    closeQuickImport();
+    prepareItemDialog();
+    itemForm.reset();
+    refreshSelect(itemForm.elements.namedItem("category"));
+    refreshDateField(itemForm.elements.namedItem("purchasedAt"));
+    showResult(itemFormResult, "");
+    itemDialog.hidden = false;
+    document.body.classList.add("item-dialog-open");
+    itemForm.elements.namedItem("name").focus();
+}
+
+function itemPayload() {
+    var priceText = String(itemForm.elements.namedItem("price").value || "").trim();
+    var purchasedAt = String(itemForm.elements.namedItem("purchasedAt").value || "").trim();
+    return {
+        category: itemForm.elements.namedItem("category").value,
+        name: String(itemForm.elements.namedItem("name").value || "").trim(),
+        price: priceText ? Number(priceText) : null,
+        purchasedAt: purchasedAt || null
+    };
 }
 
 function refreshSortHeaders() {
@@ -262,6 +316,57 @@ importFile.addEventListener("change", function () {
     }).catch(function (error) {
         showResult(importResult, error.message, null, true);
     });
+});
+
+if (addItemButton) {
+    addItemButton.addEventListener("click", function () {
+        openItemDialog();
+    });
+}
+
+if (itemDialogCancel) {
+    itemDialogCancel.addEventListener("click", function () {
+        closeItemDialog();
+    });
+}
+
+if (itemDialogMask) {
+    itemDialogMask.addEventListener("click", function () {
+        closeItemDialog();
+    });
+}
+
+if (itemForm) {
+    itemForm.addEventListener("submit", function (event) {
+        event.preventDefault();
+        var payload = itemPayload();
+        if (!payload.category) {
+            showResult(itemFormResult, "分类不能为空", null, true);
+            return;
+        }
+        if (!payload.name) {
+            showResult(itemFormResult, "名称不能为空", null, true);
+            return;
+        }
+        requestJson("/api/item", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify(payload)
+        }).then(function () {
+            closeItemDialog();
+            showResult(importResult, "已添加衣服");
+            page = 1;
+            return loadItems();
+        }).catch(function (error) {
+            showResult(itemFormResult, error.message, null, true);
+        });
+    });
+}
+
+document.addEventListener("keydown", function (event) {
+    if (event.key === "Escape" && itemDialog && !itemDialog.hidden) {
+        closeItemDialog();
+    }
 });
 
 requireLogin().then(loadItems);

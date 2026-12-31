@@ -7,6 +7,7 @@ import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.multipart.MultipartFile;
 import org.xyc.clothes.common.auth.CurrentUser;
 import org.xyc.clothes.common.constant.ItemCategoryConstant;
+import org.xyc.clothes.common.exception.BizException;
 import org.xyc.clothes.excel.ExcelHelper;
 import org.xyc.clothes.excel.ItemCategory;
 import org.xyc.clothes.excel.ItemImportTemplateHandler;
@@ -16,6 +17,7 @@ import org.xyc.clothes.model.excel.ItemExcel;
 import org.xyc.clothes.model.excel.ItemExportExcel;
 import org.xyc.clothes.model.po.ItemPO;
 import org.xyc.clothes.model.po.WearLogPO;
+import org.xyc.clothes.model.request.ItemCreateRequest;
 import org.xyc.clothes.model.result.ImportResult;
 import org.xyc.clothes.model.result.PageResult;
 import org.xyc.clothes.model.vo.ItemListVO;
@@ -24,6 +26,10 @@ import org.xyc.clothes.model.vo.ItemOptionVO;
 import javax.servlet.http.HttpServletResponse;
 import java.io.IOException;
 import java.math.BigDecimal;
+import java.time.LocalDate;
+import java.time.LocalDateTime;
+import java.time.format.DateTimeFormatter;
+import java.time.format.DateTimeParseException;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.Comparator;
@@ -40,6 +46,12 @@ import java.util.Map;
 public class ItemService {
 
     private static final BigDecimal MAX_PRICE = new BigDecimal("99999999.99");
+
+    private static final DateTimeFormatter DATE = DateTimeFormatter.ofPattern("yyyy-MM-dd");
+
+    private static final DateTimeFormatter DATE_TIME = DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm:ss");
+
+    private static final DateTimeFormatter DATE_TIME_MINUTE = DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm");
 
     private final ItemMapper itemMapper;
 
@@ -234,6 +246,46 @@ public class ItemService {
     }
 
     @Transactional(rollbackFor = Exception.class)
+    public ItemListVO createItem(ItemCreateRequest request) {
+        if (request == null) {
+            throw new BizException("请填写衣服信息");
+        }
+        String category = ExcelHelper.trimToNull(request.getCategory());
+        String name = ExcelHelper.trimToNull(request.getName());
+        if (category == null) {
+            throw new BizException("分类不能为空");
+        }
+        if (!isCategory(category)) {
+            throw new BizException("分类只能是 COAT、INNER、PANTS、SHOES");
+        }
+        if (name == null) {
+            throw new BizException("名称不能为空");
+        }
+        if (name.length() > 128) {
+            throw new BizException("名称不能超过128个字符");
+        }
+        String priceError = checkPrice(request.getPrice());
+        if (priceError != null) {
+            throw new BizException(priceError);
+        }
+        LocalDateTime purchasedAt = null;
+        if (!ExcelHelper.blank(request.getPurchasedAt())) {
+            purchasedAt = parseDateTime(request.getPurchasedAt());
+            if (purchasedAt == null) {
+                throw new BizException("购买时间格式应为 yyyy-MM-dd 或 yyyy-MM-dd HH:mm:ss");
+            }
+        }
+        ItemPO item = new ItemPO();
+        item.setUserId(userId());
+        item.setCategory(category);
+        item.setName(name);
+        item.setPrice(request.getPrice());
+        item.setPurchasedAt(purchasedAt);
+        itemMapper.insert(item);
+        return toListVO(item, 0L);
+    }
+
+    @Transactional(rollbackFor = Exception.class)
     public ImportResult importItems(MultipartFile file) {
         ImportResult result = new ImportResult();
         String fileError = ExcelHelper.checkFile(file);
@@ -349,5 +401,23 @@ public class ItemService {
         item.setPrice(row.getPrice());
         item.setPurchasedAt(row.getPurchasedAt());
         itemMapper.insert(item);
+    }
+
+    private LocalDateTime parseDateTime(String text) {
+        if (ExcelHelper.blank(text)) {
+            return null;
+        }
+        String value = text.trim().replace('/', '-');
+        try {
+            if (value.length() == 10) {
+                return LocalDate.parse(value, DATE).atStartOfDay();
+            }
+            if (value.length() == 16) {
+                return LocalDateTime.parse(value, DATE_TIME_MINUTE);
+            }
+            return LocalDateTime.parse(value, DATE_TIME);
+        } catch (DateTimeParseException ex) {
+            return null;
+        }
     }
 }

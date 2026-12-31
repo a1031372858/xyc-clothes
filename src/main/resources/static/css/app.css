@@ -643,6 +643,11 @@ select.select-native {
     gap: 12px;
 }
 
+.wardrobe-filters .add-item {
+    display: flex;
+    align-items: flex-end;
+}
+
 .wardrobe-filters label {
     width: 168px;
 }
@@ -687,6 +692,67 @@ select.select-native {
     display: flex;
     align-items: flex-end;
     margin-left: auto;
+}
+
+.item-dialog[hidden] {
+    display: none;
+}
+
+.item-dialog-mask {
+    position: fixed;
+    inset: 0;
+    z-index: 10;
+    background: rgba(36, 28, 22, 0.28);
+}
+
+.item-dialog-panel {
+    position: fixed;
+    z-index: 11;
+    top: 50%;
+    left: 50%;
+    width: min(420px, calc(100vw - 32px));
+    padding: 22px 22px 18px;
+    border: 1px solid var(--line);
+    border-radius: 18px;
+    background: var(--surface);
+    box-shadow: var(--shadow);
+    transform: translate(-50%, -50%);
+}
+
+.item-dialog-panel h2 {
+    margin: 0 0 16px;
+    font-size: 22px;
+    font-weight: 650;
+}
+
+.item-dialog-fields {
+    display: grid;
+    gap: 12px;
+}
+
+.item-dialog-fields input,
+.item-dialog-fields select,
+.item-dialog-fields .select-field,
+.item-dialog-fields .date-field {
+    width: 100%;
+}
+
+.item-dialog-panel .result {
+    margin-top: 12px;
+}
+
+.item-dialog-actions {
+    display: flex;
+    gap: 10px;
+    margin-top: 16px;
+}
+
+.item-dialog-actions .button {
+    flex: 1 1 0;
+}
+
+.item-dialog-open {
+    overflow: hidden;
 }
 
 .quick-import-panel {
@@ -1528,6 +1594,7 @@ tbody tr:hover {
         grid-template-areas:
             "category name"
             "filter import"
+            "add add"
             "actions actions";
     }
 
@@ -1548,9 +1615,18 @@ tbody tr:hover {
         justify-content: flex-end;
     }
 
+    .wardrobe-filters .add-item {
+        grid-area: add;
+    }
+
+    .wardrobe-filters .add-item .button {
+        width: 100%;
+    }
+
     .wardrobe-filters label,
     .wardrobe-filters .more-filter,
     .wardrobe-filters .actions,
+    .wardrobe-filters .add-item,
     .wardrobe-filters .quick-import {
         width: 100%;
         margin-left: 0;
@@ -1752,6 +1828,11 @@ tbody tr:hover {
     .summary {
         padding: 16px;
         font-size: 15px;
+    }
+
+    .item-dialog-panel {
+        width: calc(100vw - 24px);
+        padding: 18px 16px 16px;
     }
 
     .calendar-mask {
