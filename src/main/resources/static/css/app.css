@@ -1673,7 +1673,7 @@ tbody tr:hover {
 
     .home-hero-copy {
         width: calc(100% - 32px);
-        margin: 0 auto 10px;
+        margin: 0 auto 52px;
     }
 
     .home-hero h1 {
@@ -1690,7 +1690,7 @@ tbody tr:hover {
     .home-cards {
         grid-template-columns: 1fr;
         width: calc(100% - 24px);
-        margin: -6px auto 8px;
+        margin: -40px auto 48px;
         gap: 6px;
         position: relative;
         left: auto;
