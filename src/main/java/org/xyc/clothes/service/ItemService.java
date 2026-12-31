@@ -7,9 +7,9 @@ import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.multipart.MultipartFile;
 import org.xyc.clothes.common.auth.CurrentUser;
 import org.xyc.clothes.common.constant.ItemCategoryConstant;
-import org.xyc.clothes.excel.CategoryDropDownHandler;
 import org.xyc.clothes.excel.ExcelHelper;
 import org.xyc.clothes.excel.ItemCategory;
+import org.xyc.clothes.excel.ItemImportTemplateHandler;
 import org.xyc.clothes.mapper.ItemMapper;
 import org.xyc.clothes.mapper.WearLogMapper;
 import org.xyc.clothes.model.excel.ItemExcel;
@@ -299,7 +299,7 @@ public class ItemService {
 
     public void downloadImportTemplate(HttpServletResponse response) throws IOException {
         ExcelHelper.write(response, "衣服导入模板", ItemExcel.class, Collections.emptyList(),
-                null, new CategoryDropDownHandler(0));
+                null, new ItemImportTemplateHandler());
     }
 
     private void validateRow(ItemExcel row, int rowNumber, ImportResult result) {

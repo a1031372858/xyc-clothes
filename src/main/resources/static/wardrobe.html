@@ -4,7 +4,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>衣橱 - 穿搭手记</title>
-    <link rel="stylesheet" href="/css/app.css?v=46">
+    <link rel="stylesheet" href="/css/app.css?v=49">
 </head>
 <body>
 <header class="topbar">
@@ -17,10 +17,9 @@
     </nav>
     <div class="user-bar" id="user-bar"></div>
 </header>
-<main class="page">
+<main class="page wardrobe-page">
     <h1>衣橱</h1>
-    <p class="hint">导入的衣服会记到当前登录账号。只需填写分类和名称，价格、购买时间可空。分类填中文：外套、内搭、裤子、鞋子。购买时间填 yyyy-MM-dd，也可以带上时分秒。</p>
-    <form id="filters" class="panel filters">
+    <form id="filters" class="panel filters wardrobe-filters">
         <label>分类
             <select name="category">
                 <option value="">全部</option>
@@ -34,7 +33,7 @@
             <input name="name" type="text" maxlength="128" autocomplete="off">
         </label>
         <div class="more-filter">
-            <button class="button secondary" id="more-filter-button" type="button" aria-expanded="false" aria-controls="more-filter-panel">筛选</button>
+            <button class="button secondary" id="more-filter-button" type="button" aria-expanded="false" aria-controls="more-filter-panel">筛选<span class="more-filter-caret" aria-hidden="true"></span></button>
             <div class="more-filter-panel" id="more-filter-panel" hidden>
                 <div class="range-field">
                     <span>价格区间</span>
@@ -58,14 +57,17 @@
             <button class="button" type="submit">查询</button>
             <button class="button secondary" id="clear-filters" type="button">清空</button>
         </div>
+        <div class="quick-import">
+            <button class="button secondary" id="quick-import-button" type="button" aria-expanded="false" aria-controls="quick-import-panel">快速导入<span class="more-filter-caret" aria-hidden="true"></span></button>
+            <div class="quick-import-panel" id="quick-import-panel" hidden>
+                <a id="export-link" href="/api/item/export">导出当前结果</a>
+                <a href="/api/item/import-template">下载导入模板</a>
+                <label class="file-button">导入 Excel
+                    <input id="import-file" type="file" accept=".xls,.xlsx">
+                </label>
+            </div>
+        </div>
     </form>
-    <div class="toolbar">
-        <a class="button" id="export-link" href="/api/item/export">导出当前结果</a>
-        <a class="button secondary" href="/api/item/import-template">下载导入模板</a>
-        <label class="file-button secondary">导入 Excel
-            <input id="import-file" type="file" accept=".xls,.xlsx">
-        </label>
-    </div>
     <div id="import-result" class="result" hidden></div>
     <div class="panel table-wrap">
         <table>
@@ -92,6 +94,6 @@
     <p id="summary" class="status"></p>
 </main>
 <script src="/js/common.js?v=14"></script>
-<script src="/js/items.js?v=20"></script>
+<script src="/js/items.js?v=21"></script>
 </body>
 </html>

@@ -17,6 +17,8 @@ var sortField = "wearCount";
 var sortOrder = "desc";
 var moreFilterButton = document.getElementById("more-filter-button");
 var moreFilterPanel = document.getElementById("more-filter-panel");
+var quickImportButton = document.getElementById("quick-import-button");
+var quickImportPanel = document.getElementById("quick-import-panel");
 
 function filterQuery() {
     var data = new FormData(filters);
@@ -65,8 +67,26 @@ function openMoreFilter() {
     if (!moreFilterButton || !moreFilterPanel) {
         return;
     }
+    closeQuickImport();
     moreFilterPanel.hidden = false;
     moreFilterButton.setAttribute("aria-expanded", "true");
+}
+
+function closeQuickImport() {
+    if (!quickImportButton || !quickImportPanel) {
+        return;
+    }
+    quickImportPanel.hidden = true;
+    quickImportButton.setAttribute("aria-expanded", "false");
+}
+
+function openQuickImport() {
+    if (!quickImportButton || !quickImportPanel) {
+        return;
+    }
+    closeMoreFilter();
+    quickImportPanel.hidden = false;
+    quickImportButton.setAttribute("aria-expanded", "true");
 }
 
 function refreshSortHeaders() {
@@ -139,6 +159,7 @@ function loadItems() {
 filters.addEventListener("submit", function (event) {
     event.preventDefault();
     closeMoreFilter();
+    closeQuickImport();
     refreshMoreFilterButton();
     page = 1;
     loadItems();
@@ -149,6 +170,7 @@ document.getElementById("clear-filters").addEventListener("click", function () {
     sortField = "wearCount";
     sortOrder = "desc";
     closeMoreFilter();
+    closeQuickImport();
     refreshMoreFilterButton();
     page = 1;
     loadItems();
@@ -168,6 +190,28 @@ if (moreFilterButton && moreFilterPanel) {
     document.addEventListener("click", function (event) {
         if (!moreFilterButton.contains(event.target) && !moreFilterPanel.contains(event.target)) {
             closeMoreFilter();
+        }
+    }, true);
+}
+
+if (quickImportButton && quickImportPanel) {
+    quickImportButton.addEventListener("click", function (event) {
+        event.preventDefault();
+        event.stopPropagation();
+        if (quickImportPanel.hidden) {
+            openQuickImport();
+        } else {
+            closeQuickImport();
+        }
+    });
+    quickImportPanel.addEventListener("click", function (event) {
+        if (event.target.closest && event.target.closest("a")) {
+            closeQuickImport();
+        }
+    });
+    document.addEventListener("click", function (event) {
+        if (!quickImportButton.contains(event.target) && !quickImportPanel.contains(event.target)) {
+            closeQuickImport();
         }
     }, true);
 }
@@ -205,6 +249,7 @@ importFile.addEventListener("change", function () {
     if (!file) {
         return;
     }
+    closeQuickImport();
     importExcel("/api/item/import", file).then(function (result) {
         var errors = result && result.errors ? result.errors : [];
         if (errors.length > 0) {

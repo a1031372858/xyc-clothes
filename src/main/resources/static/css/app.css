@@ -632,14 +632,112 @@ select.select-native {
     line-height: 1;
 }
 
+.page.wardrobe-page h1 {
+    margin-bottom: 16px;
+}
+
+.wardrobe-filters {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-end;
+    gap: 12px;
+}
+
+.wardrobe-filters label {
+    width: 168px;
+}
+
 .more-filter {
     position: relative;
     display: flex;
     align-items: flex-end;
 }
 
-.more-filter .button {
-    width: 100%;
+.more-filter .button,
+.quick-import .button {
+    width: auto;
+    min-width: 76px;
+    padding: 0 12px;
+    gap: 6px;
+}
+
+.quick-import .button {
+    min-width: 0;
+    padding: 0 10px;
+}
+
+.more-filter-caret {
+    width: 7px;
+    height: 7px;
+    margin-top: -3px;
+    border-right: 1.5px solid currentColor;
+    border-bottom: 1.5px solid currentColor;
+    transform: rotate(45deg);
+}
+
+.more-filter-button[aria-expanded="true"] .more-filter-caret,
+#more-filter-button[aria-expanded="true"] .more-filter-caret,
+#quick-import-button[aria-expanded="true"] .more-filter-caret {
+    margin-top: 3px;
+    transform: rotate(225deg);
+}
+
+.quick-import {
+    position: relative;
+    display: flex;
+    align-items: flex-end;
+    margin-left: auto;
+}
+
+.quick-import-panel {
+    position: absolute;
+    top: calc(100% + 8px);
+    right: 0;
+    z-index: 6;
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 2px;
+    width: max-content;
+    max-width: min(252px, calc(100vw - 32px));
+    padding: 8px;
+    border: 1px solid var(--line);
+    border-radius: 12px;
+    background: var(--surface);
+    box-shadow: var(--shadow);
+}
+
+.quick-import-panel[hidden] {
+    display: none;
+}
+
+.quick-import-panel a,
+.quick-import-panel .file-button {
+    display: inline-flex;
+    flex-direction: row;
+    align-items: center;
+    justify-content: flex-start;
+    width: auto;
+    min-height: 36px;
+    height: auto;
+    padding: 0 10px;
+    border: 0;
+    border-radius: 8px;
+    background: transparent;
+    color: var(--ink);
+    font: inherit;
+    font-size: 14px;
+    text-decoration: none;
+    white-space: nowrap;
+    cursor: pointer;
+}
+
+.quick-import-panel a:hover,
+.quick-import-panel a:focus-visible,
+.quick-import-panel .file-button:hover,
+.quick-import-panel .file-button:focus-visible {
+    background: rgba(44, 86, 72, 0.08);
+    color: var(--accent);
 }
 
 .more-filter-panel {
@@ -1422,6 +1520,59 @@ tbody tr:hover {
         grid-template-columns: repeat(2, minmax(0, 1fr));
         gap: 10px;
         padding: 12px;
+    }
+
+    .wardrobe-filters {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        grid-template-areas:
+            "category name"
+            "filter import"
+            "actions actions";
+    }
+
+    .wardrobe-filters label:nth-of-type(1) {
+        grid-area: category;
+    }
+
+    .wardrobe-filters label:nth-of-type(2) {
+        grid-area: name;
+    }
+
+    .wardrobe-filters .more-filter {
+        grid-area: filter;
+    }
+
+    .wardrobe-filters .quick-import {
+        grid-area: import;
+        justify-content: flex-end;
+    }
+
+    .wardrobe-filters label,
+    .wardrobe-filters .more-filter,
+    .wardrobe-filters .actions,
+    .wardrobe-filters .quick-import {
+        width: 100%;
+        margin-left: 0;
+    }
+
+    .wardrobe-filters .actions {
+        grid-area: actions;
+        grid-column: 1 / -1;
+    }
+
+    .wardrobe-filters .actions .button {
+        flex: 1 1 0;
+    }
+
+    .quick-import-panel {
+        left: auto;
+        right: 0;
+    }
+
+    .quick-import-panel a,
+    .quick-import-panel .file-button {
+        min-height: 44px;
     }
 
     .filters input,
