@@ -4,7 +4,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>记录穿搭 - 穿搭手记</title>
-    <link rel="stylesheet" href="/css/app.css?v=56">
+    <link rel="stylesheet" href="/css/app.css?v=58">
 </head>
 <body>
 <header class="topbar">
@@ -17,9 +17,16 @@
     </nav>
     <div class="user-bar" id="user-bar"></div>
 </header>
-<main class="page">
-    <h1>记录穿搭</h1>
-    <p class="hint">一次记录一套，可以添加多件衣服。旧衣服从下拉列表选择，新衣服填写名称即可。价格和购买时间可以不填。</p>
+<main class="page-hero-page">
+    <section class="page-hero">
+        <img class="page-hero-image" src="/images/home-hero.jpg" alt="阳光下的衣橱与外套">
+        <div class="page-hero-mask"></div>
+        <div class="page-hero-copy">
+            <h1>记录穿搭</h1>
+            <p>一次记录一套，可以添加多件衣服。旧衣服从下拉列表选择，新衣服填写名称即可。价格和购买时间可以不填。</p>
+        </div>
+    </section>
+    <div class="page-hero-content">
     <form id="outfit-form">
         <label class="date-row"><span class="label-text">穿着时间<span class="req">*</span></span>
             <input id="worn-at" type="date" required>
@@ -31,8 +38,9 @@
             <button class="button" id="save" type="submit">保存</button>
         </div>
     </form>
+    </div>
 </main>
-<script src="/js/common.js?v=14"></script>
+<script src="/js/common.js?v=15"></script>
 <script src="/js/calendar.js?v=4"></script>
 <script src="/js/outfit.js?v=16"></script>
 </body>

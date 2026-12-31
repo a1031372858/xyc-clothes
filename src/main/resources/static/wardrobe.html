@@ -4,7 +4,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>衣橱 - 穿搭手记</title>
-    <link rel="stylesheet" href="/css/app.css?v=56">
+    <link rel="stylesheet" href="/css/app.css?v=58">
 </head>
 <body>
 <header class="topbar">
@@ -17,8 +17,15 @@
     </nav>
     <div class="user-bar" id="user-bar"></div>
 </header>
-<main class="page wardrobe-page">
-    <h1>衣橱</h1>
+<main class="page-hero-page wardrobe-page">
+    <section class="page-hero page-hero-compact">
+        <img class="page-hero-image" src="/images/home-wardrobe.jpg" alt="整理好的衣橱">
+        <div class="page-hero-mask"></div>
+        <div class="page-hero-copy">
+            <h1>衣橱</h1>
+        </div>
+    </section>
+    <div class="page-hero-content">
     <form id="filters" class="panel filters wardrobe-filters">
         <label>分类
             <select name="category">
@@ -106,6 +113,7 @@
         <button class="button secondary" id="next-page" type="button">下一页</button>
     </div>
     <p id="summary" class="status"></p>
+    </div>
 </main>
 <div class="item-dialog" id="item-dialog" hidden>
     <div class="item-dialog-mask" id="item-dialog-mask"></div>
@@ -149,7 +157,7 @@
         </div>
     </form>
 </div>
-<script src="/js/common.js?v=14"></script>
+<script src="/js/common.js?v=15"></script>
 <script src="/js/calendar.js?v=4"></script>
 <script src="/js/items.js?v=26"></script>
 </body>

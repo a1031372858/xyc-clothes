@@ -4,9 +4,9 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>我的 - 穿搭手记</title>
-    <link rel="stylesheet" href="/css/app.css?v=56">
+    <link rel="stylesheet" href="/css/app.css?v=58">
 </head>
-<body>
+<body class="mine-body">
 <header class="topbar">
     <a class="brand" href="/">穿搭手记</a>
     <nav class="nav">
@@ -17,28 +17,38 @@
     </nav>
     <div class="user-bar" id="user-bar"></div>
 </header>
-<main class="page">
-    <h1>我的</h1>
-    <p class="hint">类型只筛选衣服数量和总价值。最常穿的衣服按全部类型各展示一件。</p>
-    <form id="mine-filter" class="panel filters">
-        <label>衣服类型
-            <select name="category" id="category">
-                <option value="">全部类型</option>
-                <option value="COAT">外套</option>
-                <option value="INNER">内搭</option>
-                <option value="PANTS">裤子</option>
-                <option value="SHOES">鞋子</option>
-            </select>
-        </label>
-    </form>
-    <div class="stats">
-        <div class="panel stat"><span>衣服数量</span><strong id="item-count">-</strong></div>
-        <div class="panel stat"><span>总价值</span><strong id="total-value">-</strong></div>
+<main class="mine-page">
+    <section class="mine-hero">
+        <img class="mine-hero-image" src="/images/home-mine.jpg" alt="窗边挂着的常穿外套">
+        <div class="mine-hero-mask"></div>
+        <div class="mine-hero-copy">
+            <h1>我的</h1>
+            <p>看看衣橱里有多少衣服、一共值多少，以及每个分类最常穿的那一件。</p>
+        </div>
+    </section>
+    <div class="mine-content">
+        <section class="panel mine-overview">
+            <form id="mine-filter" class="mine-filter">
+                <label>衣服类型
+                    <select name="category" id="category">
+                        <option value="">全部类型</option>
+                        <option value="COAT">外套</option>
+                        <option value="INNER">内搭</option>
+                        <option value="PANTS">裤子</option>
+                        <option value="SHOES">鞋子</option>
+                    </select>
+                </label>
+            </form>
+            <div class="mine-overview-main">
+                <span>衣服与价值</span>
+                <strong><b id="item-count">-</b> 件 · <b id="total-value">-</b> 元</strong>
+            </div>
+        </section>
+        <section class="mine-summary" id="summary">正在加载…</section>
+        <p id="mine-error" class="result error" hidden></p>
     </div>
-    <div class="panel summary" id="summary">正在加载…</div>
-    <p id="mine-error" class="result error" hidden></p>
 </main>
-<script src="/js/common.js?v=14"></script>
-<script src="/js/mine.js?v=9"></script>
+<script src="/js/common.js?v=15"></script>
+<script src="/js/mine.js?v=10"></script>
 </body>
 </html>

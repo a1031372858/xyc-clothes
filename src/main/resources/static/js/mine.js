@@ -4,28 +4,43 @@ var totalValue = document.getElementById("total-value");
 var summary = document.getElementById("summary");
 var mineError = document.getElementById("mine-error");
 
-function priceSentence(price) {
+function priceText(price) {
     if (price == null || price === "") {
         return "价格还没有填写";
     }
-    return "价格 " + formatPrice(price) + " 元";
+    return formatPrice(price) + " 元";
 }
 
 function summaryHtml(data) {
-    var html;
+    var html = "";
     if (data && data.firstWornDate && data.wearDays) {
-        html = "<p>你从 " + escapeHtml(data.firstWornDate) + " 开始记录穿搭，<br>已经记录了 "
-            + escapeHtml(data.wearDays) + " 天，真棒！</p>";
+        html += "<article class=\"panel mine-story\">"
+            + "<span>穿搭记录</span>"
+            + "<strong>" + escapeHtml(data.wearDays) + " 天</strong>"
+            + "<p>你从 " + escapeHtml(data.firstWornDate) + " 开始记录穿搭，真棒！</p>"
+            + "</article>";
     } else {
-        html = "<p>你还没有开始记录穿搭。</p>";
+        html += "<article class=\"panel mine-story\">"
+            + "<span>穿搭记录</span>"
+            + "<strong>还没开始</strong>"
+            + "<p>你还没有开始记录穿搭。</p>"
+            + "</article>";
     }
     var list = data && data.favorites ? data.favorites : [];
+    html += "<div class=\"mine-favorites\">";
+    if (list.length === 0) {
+        html += "<p class=\"mine-empty\">还没有常穿记录。</p>";
+    }
     for (var i = 0; i < list.length; i++) {
         var item = list[i];
-        html += "<p>你最喜欢穿的" + escapeHtml(categoryLabel(item.category)) + "是"
-            + escapeHtml(item.name || "") + "，<br>穿了 " + escapeHtml(item.wearCount)
-            + " 次，" + escapeHtml(priceSentence(item.price)) + "。</p>";
+        html += "<article class=\"panel mine-fav\">"
+            + "<span>" + escapeHtml(categoryLabel(item.category)) + "</span>"
+            + "<strong>" + escapeHtml(item.name || "") + "</strong>"
+            + "<p>穿了 " + escapeHtml(item.wearCount) + " 次</p>"
+            + "<p>" + escapeHtml(priceText(item.price)) + "</p>"
+            + "</article>";
     }
+    html += "</div>";
     return html;
 }
 

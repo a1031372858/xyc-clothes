@@ -4,15 +4,22 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>登录 - 穿搭手记</title>
-    <link rel="stylesheet" href="/css/app.css?v=56">
+    <link rel="stylesheet" href="/css/app.css?v=58">
 </head>
 <body>
 <header class="topbar">
     <a class="brand" href="/">穿搭手记</a>
 </header>
-<main class="page auth-page">
-    <h1>登录</h1>
-    <p class="hint">使用手机号和密码登录。</p>
+<main class="page-hero-page">
+    <section class="page-hero">
+        <img class="page-hero-image" src="/images/home-hero.jpg" alt="阳光下的衣橱与外套">
+        <div class="page-hero-mask"></div>
+        <div class="page-hero-copy">
+            <h1>登录</h1>
+            <p>使用手机号和密码登录。</p>
+        </div>
+    </section>
+    <div class="page-hero-content auth-page">
     <form id="login-form" class="panel auth-card">
         <label>手机号
             <input name="phone" type="tel" maxlength="11" autocomplete="username" required>
@@ -24,8 +31,9 @@
         <p class="auth-switch">还没有账号？<a href="/register.html">去注册</a></p>
         <p id="auth-error" class="result error" hidden></p>
     </form>
+    </div>
 </main>
-<script src="/js/common.js?v=14"></script>
+<script src="/js/common.js?v=15"></script>
 <script src="/js/login.js?v=2"></script>
 </body>
 </html>

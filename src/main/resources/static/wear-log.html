@@ -4,7 +4,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>穿衣记录 - 穿搭手记</title>
-    <link rel="stylesheet" href="/css/app.css?v=56">
+    <link rel="stylesheet" href="/css/app.css?v=58">
 </head>
 <body>
 <header class="topbar">
@@ -17,9 +17,16 @@
     </nav>
     <div class="user-bar" id="user-bar"></div>
 </header>
-<main class="page">
-    <h1>穿衣记录</h1>
-    <p class="hint">按天查看每天穿过的衣服。可以按穿着日期筛选，不选日期时显示全部记录。</p>
+<main class="page-hero-page">
+    <section class="page-hero page-hero-compact">
+        <img class="page-hero-image" src="/images/home-wearlog.jpg" alt="一天的穿搭配好放在床上">
+        <div class="page-hero-mask"></div>
+        <div class="page-hero-copy">
+            <h1>穿衣记录</h1>
+            <p>按天查看每天穿过的衣服。可以按穿着日期筛选，不选日期时显示全部记录。</p>
+        </div>
+    </section>
+    <div class="page-hero-content">
     <form id="filters" class="panel filters">
         <label class="date-filter">穿着日期
             <input name="wornDate" type="date">
@@ -37,8 +44,9 @@
         <button class="button secondary" id="next-page" type="button">下一页</button>
     </div>
     <p id="summary" class="status"></p>
+    </div>
 </main>
-<script src="/js/common.js?v=14"></script>
+<script src="/js/common.js?v=15"></script>
 <script src="/js/calendar.js?v=4"></script>
 <script src="/js/wear-logs.js?v=22"></script>
 </body>

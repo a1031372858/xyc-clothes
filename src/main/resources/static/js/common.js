@@ -115,20 +115,12 @@ function bindUserMenu() {
     if (!menu || !button || !list) {
         return;
     }
-    menu.addEventListener("mouseenter", function () {
-        menu.setAttribute("data-hover-open", "1");
-        openUserMenu();
-    });
-    menu.addEventListener("mouseleave", function () {
-        menu.removeAttribute("data-hover-open");
-        closeUserMenu();
-    });
     button.addEventListener("click", function (event) {
         event.preventDefault();
         event.stopPropagation();
         if (list.hidden) {
             openUserMenu();
-        } else if (!menu.hasAttribute("data-hover-open")) {
+        } else {
             closeUserMenu();
         }
     });
