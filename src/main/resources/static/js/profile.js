@@ -9,7 +9,9 @@ enhanceDateField(profileForm.elements.namedItem("birthday"), {
 function fillProfile(user) {
     profileForm.elements.namedItem("phone").value = user && user.phone ? user.phone : "";
     profileForm.elements.namedItem("nickname").value = user && user.nickname ? user.nickname : "";
-    profileForm.elements.namedItem("gender").value = user && user.gender ? user.gender : "";
+    var gender = profileForm.elements.namedItem("gender");
+    gender.value = user && user.gender ? user.gender : "";
+    refreshSelect(gender);
     var birthday = profileForm.elements.namedItem("birthday");
     birthday.value = user && user.birthday ? user.birthday : "";
     refreshDateField(birthday);

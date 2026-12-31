@@ -86,13 +86,12 @@ function createPiece(category) {
     var piece = document.createElement("div");
     piece.className = "piece";
     piece.innerHTML = ""
-        + "<label>分类<select class=\"category\">" + categoryOptions() + "</select></label>"
-        + "<label>来源<select class=\"mode\"><option value=\"existing\">已有衣服</option><option value=\"new\">新衣服</option></select></label>"
-        + "<label class=\"existing-field\">衣服<select class=\"item\"></select></label>"
-        + "<label class=\"new-field\" hidden>名称<input class=\"name\" type=\"text\" maxlength=\"128\"></label>"
-        + "<label class=\"new-field\" hidden>衣服编码<input class=\"item-code\" type=\"text\" maxlength=\"16\"></label>"
-        + "<label class=\"new-field\" hidden>价格<input class=\"price\" type=\"number\" min=\"0\" step=\"0.01\"></label>"
-        + "<label class=\"new-field\" hidden>购买时间<input class=\"purchased\" type=\"date\"></label>"
+        + "<label><span class=\"label-text\">分类<span class=\"req\">*</span></span><select class=\"category\">" + categoryOptions() + "</select></label>"
+        + "<label><span class=\"label-text\">来源<span class=\"req\">*</span></span><select class=\"mode\"><option value=\"existing\">已有衣服</option><option value=\"new\">新衣服</option></select></label>"
+        + "<label class=\"existing-field\"><span class=\"label-text\">衣服<span class=\"req\">*</span></span><select class=\"item\"></select></label>"
+        + "<label class=\"new-field\" hidden><span class=\"label-text\">名称<span class=\"req\">*</span></span><input class=\"name\" type=\"text\" maxlength=\"128\"></label>"
+        + "<label class=\"new-field\" hidden><span class=\"label-text\">价格<span class=\"opt\">选填</span></span><input class=\"price\" type=\"number\" min=\"0\" step=\"0.01\"></label>"
+        + "<label class=\"new-field\" hidden><span class=\"label-text\">购买时间<span class=\"opt\">选填</span></span><input class=\"purchased\" type=\"date\"></label>"
         + "<button class=\"button secondary remove-piece\" type=\"button\">删除</button>";
     enhanceDateField(piece.querySelector(".purchased"), {
         allowClear: true,
@@ -115,6 +114,7 @@ function createPiece(category) {
         piece.remove();
         refreshPieces();
     });
+    enhanceSelects(piece);
     return piece;
 }
 
@@ -129,7 +129,6 @@ function buildPayload() {
             items.push({
                 category: piece.querySelector(".category").value,
                 name: piece.querySelector(".name").value.trim(),
-                itemCode: piece.querySelector(".item-code").value.trim(),
                 price: priceText === "" ? null : Number(priceText),
                 purchasedAt: purchased || null
             });

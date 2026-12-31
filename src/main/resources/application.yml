@@ -1,5 +1,9 @@
 server:
   port: 4512
+  servlet:
+    session:
+      cookie:
+        max-age: 30d
 
 spring:
   application:
@@ -19,6 +23,7 @@ spring:
     password: xyc20240303
   session:
     store-type: redis
+    timeout: 30d
 
 mybatis-plus:
   configuration:
